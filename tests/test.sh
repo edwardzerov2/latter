@@ -126,4 +126,40 @@ for src in 'Say Missing(1).' 'Define A(x: Int): Int, End. Say A().' \
     letter "$src"
     bad '2:'
 done
+ok 'Let a: Int[4]. Let x: Int=9. a[0]=3. a[a[0]]=x. Say a[3]+a[1]. Say x.' '9
+9'
+ok 'Define F(n: Int): Int,
+        Let a: Int[3]. a[1]=n.
+        If n>0, Return F(n-1)+a[1]. End.
+        Return a[0].
+    End. Say F(10).' 55
+ok 'Let n: Int=2. While n, Let a: Int[3]. Say a[2]. a[2]=5. n=n-1. End.' '0
+0'
+ok 'Let a: Int[8192]. a[8191]=4. Say a[8191].' 4
+for src in 'Let a: Int[0].' 'Let a: Int[-2].' 'Let a: Int[8193].' \
+ 'Let a: Int[8192]. Let b: Int=1.' 'Let a: Int[1]. Say a.' 'Let a: Int=1. Say a[0].' \
+ 'Let a: Int[2]. a=1.' 'Let a: Int[2]. Say a[].' 'Say Ask(1,2).'; do
+    letter "$src"
+    bad '2:'
+done
+for src in 'Say a[-1].' 'a[4]=5.'; do
+    letter "Let a: Int[4]. $src"
+    status=0
+    ./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
+    test "$status" = 3
+    grep -q 'indice fora do array' "$t/error"
+    n=$((n+1))
+done
+letter 'Put Ask(). Put Ask(0). Say Ask(). Say Ask().'
+printf 'OK\377' | ./mailman run "$t/main.ltr" > "$t/out"
+printf 'OK255\n-1\n' > "$t/want"
+diff -u "$t/want" "$t/out"
+n=$((n+1))
+letter 'Say Ask(1).'
+./mailman build "$t/main.ltr" "$t/timer"
+mkfifo "$t/pipe"
+# Linux opens this FIFO for both ends so no EOF arrives before timeout.
+"$t/timer" <>"$t/pipe" > "$t/out"
+test "$(cat "$t/out")" = -2
+n=$((n+1))
 echo "$n testes passaram"

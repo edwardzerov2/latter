@@ -16,6 +16,7 @@ find_function:
 # The assembler resolves the final frame size after parsing the body.
 frame_start:
     mov qword ptr [high_water], 0
+    mov qword ptr [used], 0
     line "push rbp"
     line "mov rbp, rsp"
     emit "sub rsp, OFFSET .Lsize"
@@ -50,13 +51,8 @@ slot:
     jmp slot_end
 local_slot:
     emit "[rbp-"
-    mov rax, rbx
-    sub rax, rdx
-    inc rax
-    cmp rax, [high_water]
-    jbe 1f
-    mov [high_water], rax
-1:  shl rax, 3
+    mov rax, [offsets+rbx*8]
+    shl rax, 3
 slot_end:
     call number
     emit "]"
@@ -82,6 +78,7 @@ define:
     accept ")", signature
 parameter:
     call new_name
+    mov qword ptr [lengths+r15*8], 0
     mov rcx, r15
     shl rcx, 4
     mov [names+rcx], r8

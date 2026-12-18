@@ -225,18 +225,22 @@ too_deep:
 block:
     call enter_level
     push r15
+    push qword ptr [used]
 stmt:
     call skip
     mov rbp, r12
     accept Sincerely, done
     accept End, done
     accept Otherwise, done
+    accept Put, put_byte
     accept Say, say
     accept Return, result
     accept Let, declare
     accept If, condition
     accept While, loop_begin
     call variable
+    cmp qword ptr [lengths+rbx*8], 0
+    jne set_element
     push rbx
     need "="
     call expression
@@ -244,6 +248,7 @@ stmt:
     jmp store_value
 done:
     mov r12, rbp
+    pop qword ptr [used]
     pop r15
     dec qword ptr [depth]
     ret
@@ -253,6 +258,8 @@ binding_name:
     accept Define, reserved
     accept Dear, reserved
     accept Sincerely, reserved
+    accept Ask, reserved
+    accept Put, reserved
     accept Say, reserved
     accept Return, reserved
     accept Let, reserved
@@ -275,14 +282,25 @@ declare:
     push r9
     need ":"
     need Int
+    mov qword ptr [lengths+r15*8], 0
+    accept "[", array_declaration
     need "="
     call expression
+bind_local:
     mov rcx, r15
     shl rcx, 4
     pop qword ptr [names+rcx+8]
     pop qword ptr [names+rcx]
     mov rbx, r15
     inc r15
+    mov rax, [lengths+rbx*8]
+    test rax, rax
+    jz scalar
+    call allocate
+    jmp clear_array
+scalar:
+    mov eax, 1
+    call allocate
 store_value:
     emit "mov "
     call slot
@@ -467,6 +485,7 @@ unary:
     dec qword ptr [depth]
     ret
 atom:
+    accept Ask, ask_byte
     accept "-", negative
     accept "(", paren
     movzx eax, byte ptr [r12]
@@ -476,6 +495,8 @@ atom:
     call identifier
     accept "(", invoke
     call resolve_variable
+    cmp qword ptr [lengths+rbx*8], 0
+    jne get_element
     emit "mov rax, "
     call slot
     line ""
@@ -488,7 +509,7 @@ paren:
     call expression
     need ")"
     ret
-integer:
+decimal:
     xor eax, eax
 1:  movzx ecx, byte ptr [r12]
     sub ecx, '0'
@@ -500,7 +521,10 @@ integer:
     jo overflow
     inc r12
     jmp 1b
-2:  push rax
+2:  ret
+integer:
+    call decimal
+    push rax
     emit "mov rax, "
     pop rax
     call number
@@ -547,9 +571,11 @@ error:
     jmp finish
 
 .include "bootstrap/x86_64/functions.s"
+.include "bootstrap/x86_64/arrays.s"
 .section .rodata
 runtime:
     .incbin "bootstrap/x86_64/io.s"
+    .incbin "bootstrap/x86_64/terminal.s"
     .incbin "bootstrap/x86_64/runtime.s"
     .byte 0
 .text

@@ -32,6 +32,14 @@ O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separad
 
 O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
 
+## Arrays e entrada de dados
+
+`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada comporta até 8192 inteiros locais simultâneos, somando escalares e elementos. Arrays não são passados por valor.
+
+- `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada.
+- `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
+- `Put valor.` escreve os 8 bits inferiores sem quebra de linha. Para inverter até 256 bytes ASCII, execute `printf 'Latter' | ./mailman run examples/reverse.ltr`. O exemplo inverte bytes, o que pode separar caracteres UTF-8.
+
 ## Uma primeira carta
 
 ```text
@@ -81,7 +89,7 @@ Sincerely,
 
 ## Vocabulário atual e proposto
 
-As construções `Keep`, `Ask` e `From` abaixo ainda são propostas.
+As construções `Keep` e `From` abaixo ainda são propostas.
 
 | Construção | Função proposta |
 | --- | --- |
@@ -114,7 +122,7 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 - [x] Compilar a primeira carta com `Say` e `Return`.
 - [x] Implementar aritmética inteira, variáveis, condicionais e laços.
 - [x] Implementar funções de inteiros e recursão direta.
-- [ ] Adicionar arrays, entrada de teclado, temporizadores e saída de terminal.
+- [x] Adicionar arrays, entrada com tempo de espera e saída de terminal.
 - [ ] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
 - [ ] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
 - [ ] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
