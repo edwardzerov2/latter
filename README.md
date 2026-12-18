@@ -1,1 +1,87 @@
-# latter
+# Latter
+
+> Don't write code. Write letters.
+
+Latter é uma proposta de linguagem de programação em que cada módulo tem a forma de uma carta. A saudação identifica o módulo, o corpo contém instruções e a assinatura encerra o arquivo. A gramática deve permitir que o compilador interprete cada frase de maneira determinística.
+
+**Estado:** projeto em definição. Os exemplos descrevem a sintaxe proposta. Ainda não há compilador executável. O esboço original usava o nome Letter.
+
+## Uma primeira carta
+
+```text
+Dear Main,
+
+    Say "Hello, world."
+    Return 0.
+
+Sincerely,
+    Developer.
+```
+
+O primeiro teste de ponta a ponta será compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem. O ponto depois das aspas termina a instrução.
+
+## Sintaxe e tipos
+
+```text
+Dear Main,
+
+    Define Add(a: Int, b: Int): Int,
+        Return a + b.
+    End.
+
+    Let counter: Int = 0.
+    While counter < 3,
+        If counter == 0,
+            Say "Starting."
+        Otherwise,
+            Say counter.
+        End.
+        counter = Add(counter, 1).
+    End.
+
+    Return 0.
+
+Sincerely,
+    Developer.
+```
+
+| Construção | Função proposta |
+| --- | --- |
+| `Dear` e `Sincerely` | Abrir e fechar o módulo |
+| `Let` e `Keep` | Declarar uma variável e uma constante |
+| `Define` e `Return` | Definir uma função e devolver um valor |
+| `If`, `Otherwise`, `While` e `End` | Controlar o fluxo e fechar blocos |
+| `Say` e `Ask` | Escrever e ler dados |
+| `From Math, import Sqrt.` | Importar uma função |
+
+A proposta combina programação imperativa e procedural com tipagem estática. O compilador deve rejeitar `Let number: Int = "Hello".` e identificar arquivo, linha, coluna, tipo esperado e tipo recebido.
+
+Começar com inteiros, comparações e texto literal. Os tipos candidatos são `Int`, `UInt`, `Float`, `Bool`, `Char`, `String`, `Byte`, `Void` e `Ptr`. Arrays, estruturas e enumerações vêm depois. A largura dos tipos, as regras de conversão, a mutabilidade e a segurança de ponteiros ainda precisam de especificação.
+
+## Compilador — mailman
+
+O plano é escrever o primeiro compilador em Assembly x86-64 para Linux. Usar NASM, GNU ld, a convenção de chamadas System V AMD64 e chamadas diretas ao kernel. A meta inicial é produzir executáveis ELF sem depender de libc, LLVM ou máquina virtual.
+
+1. Ler o arquivo `.ltr` e separar palavras, literais, operadores e pontuação, preservando a posição de cada token.
+2. Validar a gramática e construir uma árvore sintática.
+3. Resolver nomes e escopos, conferir argumentos e validar os tipos das expressões.
+4. Emitir Assembly, montar o arquivo objeto com NASM e ligar o executável com ld.
+5. Introduzir uma representação intermediária quando houver necessidade de otimizações ou de outro alvo, como AArch64.
+
+Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbolos e uma arena que possa ser liberada ao fim da compilação. Para os programas gerados, começar com a pilha para chamadas e variáveis locais. O modelo de alocação dinâmica continua em aberto.
+
+## Marcos
+
+- [ ] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
+- [ ] Compilar a primeira carta com `Say` e `Return`.
+- [ ] Implementar aritmética, variáveis, condicionais, laços, funções e recursão.
+- [ ] Adicionar arrays, entrada de teclado, temporizadores e saída de terminal.
+- [ ] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
+- [ ] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
+- [ ] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
+
+## Ferramentas planejadas
+
+O compilador `mailman` poderá oferecer `build`, `run`, `check` e `emit --asm`. O gerenciador de pacotes `postman` cuidará da inicialização de projetos, dependências, versões e publicação. A biblioteca padrão começará com entrada e saída, memória, texto, arquivos, tempo e terminal.
+
+A organização sugerida separa `bootstrap/x86_64/`, `compiler/`, `std/`, `postman/`, `examples/`, `tests/` e `docs/`. Os comandos, a estrutura de diretórios, o significado da assinatura e a licença ainda estão em discussão.
