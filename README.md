@@ -129,7 +129,7 @@ Consulte a [gramática do compilador](docs/grammar.md) para regras léxicas, pre
 
 `Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada reserva até 512 KiB para dados locais, além dos metadados internos. Cada inteiro ocupa oito bytes. Strings usam o tamanho em bytes mais uma quebra de linha interna, arredondado para múltiplo de oito. O parâmetro `items: Int[]` recebe uma referência mutável ao array e seu comprimento. O chamador passa um nome de array declarado com `Let`. Escritas alteram o original e os índices continuam verificados. Veja [ordenação por inserção](examples/sort.ltr).
 
-- `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada.
+- `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada. A leitura busca até 4096 bytes por vez. Bytes já lidos ficam disponíveis para as próximas chamadas no mesmo processo, inclusive `Ask(0)`. Evite compartilhar a mesma entrada com outro leitor, pois o programa pode antecipar bytes que ainda não consumiu.
 - `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
 - `Put valor.` escreve os 8 bits inferiores sem quebra de linha. Para inverter até 256 bytes ASCII, execute `printf 'Latter' | ./mailman run examples/reverse.ltr`. O exemplo inverte bytes, o que pode separar caracteres UTF-8.
 

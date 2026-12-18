@@ -321,4 +321,24 @@ status=0
 test "$status" = 4
 grep -q 'Sqrt espera' "$t/error"
 n=$((n+1))
+letter 'Let c: Int=Ask(). While c>=0, Put c. c=Ask(0). End. Say c.'
+./mailman build "$t/main.ltr" "$t/stream"
+# Force two complete refills plus a short read, including NUL and 0xff.
+head -c 8191 /dev/zero > "$t/stream.in"
+printf '\377hello' >> "$t/stream.in"
+"$t/stream" < "$t/stream.in" > "$t/stream.out"
+printf '%s\n' -1 >> "$t/stream.in"
+cmp "$t/stream.in" "$t/stream.out"
+n=$((n+1))
+letter 'Say Ask(). Say Ask(0). Say Ask(0).'
+./mailman build "$t/main.ltr" "$t/ready"
+# Keep the writer open so the last call sees a timeout, not EOF.
+(
+    exec 3<>"$t/pipe"
+    printf 'AB' >&3
+    "$t/ready" <&3 > "$t/ready.out"
+)
+printf '65\n66\n-2\n' > "$t/want"
+cmp "$t/want" "$t/ready.out"
+n=$((n+1))
 echo "$n testes passaram"
