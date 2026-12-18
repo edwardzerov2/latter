@@ -37,6 +37,13 @@ O lançador `./mailman` usa a geração 0 por padrão. Selecione outra com `LATT
 
 As implementações usam convenções internas diferentes para arrays e emitem diagnósticos diferentes. Programas devem ser compilados integralmente com uma delas. No compilador em Latter, a entrada grande demais produz status 2 e erros de análise produzem 1.
 
+### Testes adicionais
+
+`make test-all` executa a verificação do bootstrap, os exemplos, a comparação entre implementações, o teste do pacote portátil e o teste de terminal. Requer Python 3 com asserções habilitadas, acesso a pseudoterminais Linux, GNU tar e gzip.
+
+- `make test-parity` verifica 2.048 expressões com um cálculo de referência para inteiros de 64 bits. Depois compara a aceitação de 1.800 variações dos exemplos. As fontes modificadas passam apenas pela análise e geração de Assembly. Uma decisão igual entre compiladores não prova que a gramática esteja correta.
+- `make test-terminal` abre um pseudoterminal isolado e verifica se o Snake avança sozinho e restaura as configurações ao sair por Q e Ctrl+C.
+
 ## Snake monocromático
 
 Execute `make snake` em um terminal Linux com suporte a ANSI (mínimo recomendado de 24 colunas por 18 linhas). Use **W A S D** para mover e **Q** para sair. A cabeça é `@`, o corpo é `o` e a fruta é `*`. Cada tecla avança um turno. Sem entrada, a cobra anda a cada 180 ms. A partida termina ao bater na parede, atingir o próprio corpo ou ocupar as 200 células.

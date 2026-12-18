@@ -46,3 +46,12 @@ package: bootstrap
 
 test-package: package
 	sh tests/package.sh
+
+.PHONY: test-parity test-terminal test-all
+test-parity: bootstrap
+	python3 tests/parity.py
+
+test-terminal: all
+	python3 tests/terminal.py
+
+test-all: verify test-parity test-package test-terminal
