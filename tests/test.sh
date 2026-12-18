@@ -191,4 +191,40 @@ printf 'dddddwwasd' | "$t/snake" > "$t/game"
 grep -Fq 'Fim de jogo.' "$t/game"
 test "$(tail -2 "$t/game" | head -1)" = 2
 n=$((n+1))
+check examples/message.ltr 'Dear Developer,
+Hello, world.'
+ok 'Let x: String="". Say Len(x). Say x. Say 9.' '0
+
+9'
+ok 'Let x: String="a#b". Let a: Int[5]. a[0]=88. x[1]=a[0]. Say x. Say Len(a).' 'aXb
+5'
+ok 'Keep x: String="Olá". Say Len(x). Say x[2]. Say x.' '4
+195
+Olá'
+ok 'Let a: String="12345678". Let b: String="1234567". Let c: Int=9.
+    a[7]=b[0]. Say a. Say b. Say c.' '12345671
+1234567
+9'
+ok 'Define F(n: Int): Int,
+        Let x: String="?". x[0]=n+48.
+        If n, Let y: Int=F(n-1). End.
+        Say x. Return n.
+    End. Say F(2).' '0
+1
+2
+2'
+ok 'Define F(): Int, Keep x: String="abc". Return Len(x). End.
+    Define G(x: Int): Int, x=x+1. Return x. End. Say G(F()).' 4
+ok 'If 1, Keep x: Int=7. End. Let x: Int=8. x=x+1. Say x.' 9
+for src in 'Keep a: Int=1. a=2.' 'Keep a: String="x". a[0]=1.' \
+    'Let x: String="abc". x=1.' 'Let x: Int=2. Say Len(x).' \
+    'Let x: String=1.' 'Let x: String="abc". Say x+1.' 'Let Len: Int=1.'; do
+    letter "$src"
+    bad '2:'
+done
+letter 'Let s: String="". Say s[0].'
+status=0
+./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
+test "$status" = 3
+n=$((n+1))
 echo "$n testes passaram"

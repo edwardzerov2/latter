@@ -1,0 +1,12 @@
+Dear Main,
+
+    Keep greeting: String = "Dear Developer,".
+    Let message: String = "hello, world!".
+    Keep last: Int = Len(message) - 1.
+    message[0] = 'H'.
+    message[last] = '.'.
+    Say greeting.
+    Say message.
+
+Sincerely,
+    Developer.

@@ -79,6 +79,8 @@ define:
 parameter:
     call new_name
     mov qword ptr [lengths+r15*8], 0
+    mov byte ptr [is_text+r15], 0
+    mov byte ptr [immutable+r15], 0
     mov rcx, r15
     shl rcx, 4
     mov [names+rcx], r8

@@ -245,10 +245,15 @@ stmt:
     accept Put, put_byte
     accept Say, say
     accept Return, result
+    accept Keep, constant
     accept Let, declare
     accept If, condition
     accept While, loop_begin
     call variable
+    cmp byte ptr [immutable+rbx], 0
+    jne readonly_error
+    cmp byte ptr [is_text+rbx], 0
+    jne set_element
     cmp qword ptr [lengths+rbx*8], 0
     jne set_element
     push rbx
@@ -278,6 +283,9 @@ binding_name:
     accept While, reserved
     accept End, reserved
     accept Int, reserved
+    accept Len, reserved
+    accept String, reserved
+    accept Keep, reserved
     jmp identifier
 new_name:
     call binding_name
@@ -286,11 +294,19 @@ new_name:
     cmp r15, 256
     jae full
     ret
+constant:
+    call new_name
+    mov byte ptr [immutable+r15], 1
+    jmp declaration
 declare:
     call new_name
+    mov byte ptr [immutable+r15], 0
+declaration:
+    mov byte ptr [is_text+r15], 0
     push r8
     push r9
     need ":"
+    accept String, string_declaration
     need Int
     mov qword ptr [lengths+r15*8], 0
     accept "[", array_declaration
@@ -304,6 +320,8 @@ bind_local:
     mov rbx, r15
     inc r15
     mov rax, [lengths+rbx*8]
+    cmp byte ptr [is_text+rbx], 0
+    jne copy_string
     test rax, rax
     jz scalar
     call allocate
@@ -340,11 +358,13 @@ result:
 say:
     call skip
     cmp byte ptr [r12], 34
-    je string
+    jne try_text
+    jmp string
+say_int:
     call expression
     line "call print_int"
     jmp period
-string:
+literal_bytes:
     inc r12
     mov r8, r12
     line ".pushsection .rodata"
@@ -362,6 +382,9 @@ string:
 2:  line "10"
     line ".popsection"
     line "lea rsi, [rip+1b]"
+    ret
+string:
+    call literal_bytes
     emit "mov edx, "
     lea rax, [r12+1]
     sub rax, r8
@@ -506,6 +529,7 @@ unary:
     dec qword ptr [depth]
     ret
 atom:
+    accept Len, length_of
     accept Ask, ask_byte
     accept "-", negative
     accept "(", paren
@@ -518,6 +542,8 @@ atom:
     call identifier
     accept "(", invoke
     call resolve_variable
+    cmp byte ptr [is_text+rbx], 0
+    jne get_element
     cmp qword ptr [lengths+rbx*8], 0
     jne get_element
     emit "mov rax, "
@@ -608,6 +634,7 @@ error:
 
 .include "bootstrap/x86_64/functions.s"
 .include "bootstrap/x86_64/arrays.s"
+.include "bootstrap/x86_64/strings.s"
 .section .rodata
 runtime:
     .incbin "bootstrap/x86_64/io.s"

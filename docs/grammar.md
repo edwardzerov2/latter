@@ -1,0 +1,56 @@
+# Gramática do bootstrap
+
+Esta referência descreve o que o compilador em Assembly aceita. Na EBNF abaixo, colchetes indicam opção, chaves indicam repetição, barras verticais separam alternativas e aspas delimitam terminais. Os nomes diferenciam maiúsculas e minúsculas.
+
+```ebnf
+letter     = "Dear" "Main" "," { function } block "Sincerely" "," id "." ;
+function   = "Define" name "(" [ parameter { "," parameter } ] ")"
+             ":" "Int" "," block "End" "." ;
+parameter  = name ":" "Int" ;
+block      = { statement } ;
+statement  = declaration | assignment | say | put | return | branch | loop ;
+declaration = ("Let" | "Keep") name ":" (
+               "Int" ( "=" expr | "[" number "]" )
+             | "String" "=" text ) "." ;
+assignment = name [ "[" expr "]" ] "=" expr "." ;
+say        = "Say" ( text | expr | name ) "." ;
+put        = "Put" expr "." ;
+return     = "Return" expr "." ;
+branch     = "If" expr "," block [ "Otherwise" "," block ] "End" "." ;
+loop       = "While" expr "," block "End" "." ;
+expr       = sum [ ("==" | "!=" | "<=" | ">=" | "<" | ">") sum ] ;
+sum        = product { ("+" | "-") product } ;
+product    = atom { ("*" | "/" | "%") atom } ;
+atom       = number | character | "-" atom | "(" expr ")"
+           | name [ "[" expr "]" | "(" [ expr { "," expr } ] ")" ]
+           | "Ask" "(" [ expr ] ")" | "Len" "(" name ")" ;
+id         = (letterASCII | "_") { letterASCII | digit | "_" } ;
+number     = digit { digit } ;
+```
+
+## Regras léxicas
+
+- `letterASCII` cobre A–Z e a–z. `digit` cobre 0–9. Zeros à esquerda são decimais.
+- `name` é um `id` exceto Dear, Sincerely, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, End, Int, Len e String. A assinatura aceita qualquer `id`.
+- `character` usa aspas simples em torno de um byte entre 32 e 126. `text` usa aspas duplas em torno de zero ou mais bytes a partir de 32, exceto aspas duplas. Não há escapes. Nem o compilador nem o programa gerado validam UTF-8.
+- Espaço, tabulação, CR e LF separam tokens. Fora de literais, `#` inicia um comentário até LF ou fim de arquivo.
+- Exceção ao terminador de `say` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.
+
+## Resolução e execução
+
+Variáveis e funções têm tabelas separadas. `f(...)` busca uma função. Um nome sem parênteses busca uma variável. O inicializador é analisado antes de o nome entrar no escopo. Parâmetros e variáveis visíveis não podem ser redeclarados. Ao sair de um bloco os nomes locais deixam de existir. Uma função vê a si mesma e as funções anteriores, sem acesso às variáveis de Main.
+
+Expressões produzem inteiros. A alternativa `name` em `say` permite também imprimir uma String inteira. Arrays e strings exigem índice em expressões aritméticas. `Len` requer o nome de uma dessas coleções. O tamanho de um array é literal positivo. `Keep` impede atribuição posterior ao nome ou aos seus elementos. A expressão inicial de uma constante pode depender de entrada em execução.
+
+Operações de mesma precedência agrupam à esquerda, salvo a negação unária. Argumentos são avaliados da esquerda para a direita. Comparações retornam 0 ou 1. Zero é falso. A saída normal de uma função sem retorno explícito vale 0. `Return` em Main termina o processo e o shell observa os oito bits baixos.
+
+## Casos de referência
+
+| Fonte | Resultado |
+| --- | --- |
+| `Say 2 + 3 * 4.` | 14 |
+| `Say 3 < 4 < 5.` | Erro de sintaxe |
+| `Say "ok."` | Imprime ok. e uma quebra de linha |
+| `Let a: Int[2]. Say a[2].` | Erro de limite em execução |
+| `Keep x: Int = Ask(). x = 3.` | Erro de compilação |
+| `Let s: String = "á". Say Len(s).` | 2 se a fonte está em UTF-8 |

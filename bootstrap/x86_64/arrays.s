@@ -1,4 +1,4 @@
-# Metadata is indexed by symbol number. A zero length denotes a scalar.
+# Metadata is indexed by symbol number. An empty String is distinguished by is_text.
 .bss
 lengths: .skip 256*8
 offsets: .skip 256*8
@@ -58,19 +58,34 @@ element:
     emit "lea rcx, "
     call slot
     line ""
-    line "lea rax, [rcx+rax*8]"
+    cmp byte ptr [is_text+rbx], 0
+    je 1f
+    line "add rax, rcx"
+    ret
+1:  line "lea rax, [rcx+rax*8]"
     ret
 set_element:
     call element
     line "push rax"
     need "="
+    push rbx
     call expression
+    pop rbx
     line "pop rcx"
+    cmp byte ptr [is_text+rbx], 0
+    je 1f
+    line "mov [rcx], al"
+    jmp period
+1:
     line "mov [rcx], rax"
     jmp period
 get_element:
     call element
-    line "mov rax, [rax]"
+    cmp byte ptr [is_text+rbx], 0
+    je 1f
+    line "movzx eax, byte ptr [rax]"
+    ret
+1:  line "mov rax, [rax]"
     ret
 
 put_byte:

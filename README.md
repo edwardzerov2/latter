@@ -40,9 +40,25 @@ O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padr�
 
 Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say`.
 
+## Texto e constantes
+
+```text
+Keep greeting: String = "Dear Developer,".
+Let message: String = "hello, world!".
+Keep last: Int = Len(message) - 1.
+message[0] = 'H'.
+message[last] = '.'.
+Say greeting.
+Say message.
+```
+
+Execute `./mailman run examples/message.ltr`. Uma String tem comprimento fixo e é inicializada com um literal. Cada posição guarda um byte. Atribuições preservam os oito bits inferiores. `Len` conta bytes de texto ou elementos de array. Por exemplo, `"á"` em UTF-8 ocupa dois bytes. Alterar somente um deles pode invalidar o caractere. `Keep` impede reatribuição e escrita nos elementos.
+
+Consulte a [gramática do compilador](docs/grammar.md) para regras léxicas, precedência e escopo.
+
 ## Arrays e entrada de dados
 
-`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada comporta até 8192 inteiros locais simultâneos, somando escalares e elementos. Arrays não são passados por valor.
+`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada reserva até 64 KiB para dados locais. Cada inteiro ocupa oito bytes. Strings usam o tamanho em bytes mais uma quebra de linha interna, arredondado para múltiplo de oito. Arrays não são passados por valor.
 
 - `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada.
 - `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
@@ -97,7 +113,7 @@ Sincerely,
 
 ## Vocabulário atual e proposto
 
-As construções `Keep` e `From` abaixo ainda são propostas.
+A importação com `From` ainda é uma proposta.
 
 | Construção | Função proposta |
 | --- | --- |
@@ -110,7 +126,7 @@ As construções `Keep` e `From` abaixo ainda são propostas.
 
 A proposta combina programação imperativa e procedural com tipagem estática. O compilador deve rejeitar `Let number: Int = "Hello".` e identificar arquivo, linha, coluna, tipo esperado e tipo recebido.
 
-Começar com inteiros, comparações e texto literal. Os tipos candidatos são `Int`, `UInt`, `Float`, `Bool`, `Char`, `String`, `Byte`, `Void` e `Ptr`. Arrays, estruturas e enumerações vêm depois. A largura dos tipos, as regras de conversão, a mutabilidade e a segurança de ponteiros ainda precisam de especificação.
+Além de `Int`, arrays de inteiros e `String`, os tipos candidatos são `UInt`, `Float`, `Bool`, `Char`, `Byte`, `Void` e `Ptr`. Estruturas e enumerações vêm depois. A largura dos tipos, as regras de conversão, a mutabilidade e a segurança de ponteiros ainda precisam de especificação.
 
 ## Compilador — mailman
 
@@ -126,7 +142,7 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 
 ## Marcos
 
-- [ ] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
+- [x] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
 - [x] Compilar a primeira carta com `Say` e `Return`.
 - [x] Implementar aritmética inteira, variáveis, condicionais e laços.
 - [x] Implementar funções de inteiros e recursão direta.
