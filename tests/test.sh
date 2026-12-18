@@ -135,9 +135,9 @@ ok 'Define F(n: Int): Int,
     End. Say F(10).' 55
 ok 'Let n: Int=2. While n, Let a: Int[3]. Say a[2]. a[2]=5. n=n-1. End.' '0
 0'
-ok 'Let a: Int[8192]. a[8191]=4. Say a[8191].' 4
-for src in 'Let a: Int[0].' 'Let a: Int[-2].' 'Let a: Int[8193].' \
- 'Let a: Int[8192]. Let b: Int=1.' 'Let a: Int[1]. Say a.' 'Let a: Int=1. Say a[0].' \
+ok 'Let a: Int[65536]. a[65535]=4. Say a[65535].' 4
+for src in 'Let a: Int[0].' 'Let a: Int[-2].' 'Let a: Int[65537].' \
+ 'Let a: Int[65536]. Let b: Int=1.' 'Let a: Int[1]. Say a.' 'Let a: Int=1. Say a[0].' \
  'Let a: Int[2]. a=1.' 'Let a: Int[2]. Say a[].' 'Say Ask(1,2).'; do
     letter "$src"
     bad '2:'

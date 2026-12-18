@@ -7,14 +7,28 @@ case "${1-}" in
 esac
 [ "$#" = 2 ] || { [ "$#" = 3 ] && [ "$1" = build ]; } || exit 2
 tmp=$(mktemp -d)
+tmp=$(cd "$tmp" && pwd)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
-"$root/build/mailman" < "$2" > "$tmp/program.s"
+case "${LATTER_STAGE:-0}" in
+    0) "$root/build/mailman" < "$2" > "$tmp/program.s" ;;
+    1|2|3)
+        if "$root/build/stage$LATTER_STAGE" < "$2" > "$tmp/program.s"; then
+            :
+        else
+            code=$?
+            if [ -f "$tmp/program.s" ]; then
+                tail -1 "$tmp/program.s" | grep '^mailman:' >&2 || :
+            fi
+            exit "$code"
+        fi ;;
+    *) echo "LATTER_STAGE deve ser 0, 1, 2 ou 3" >&2; exit 2 ;;
+esac
 case "$1" in
     check) exit 0 ;;
     emit) cat "$tmp/program.s"; exit 0 ;;
 esac
-as --64 -o "$tmp/program.o" "$tmp/program.s"
+(cd "$root" && as --64 -o "$tmp/program.o" "$tmp/program.s")
 ld -o "$tmp/program" "$tmp/program.o"
 if [ "$1" = run ]; then
     "$tmp/program"

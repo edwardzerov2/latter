@@ -8,7 +8,7 @@ used: .skip 8
 # Allocate RAX words at the low end of the frame. Block exit restores used.
 allocate:
     add rax, [used]
-    cmp rax, 8192
+    cmp rax, 65536
     ja frame_full
     mov [used], rax
     mov [offsets+rbx*8], rax
@@ -120,4 +120,4 @@ blocking:
 invalid_length:
     fail "tamanho de array invalido"
 frame_full:
-    fail "limite de 8192 inteiros locais"
+    fail "limite de 65536 inteiros locais"

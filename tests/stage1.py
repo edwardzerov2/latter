@@ -61,6 +61,6 @@ with tempfile.TemporaryDirectory() as folder:
     for bad in invalid:
         for compiler in ("build/mailman", "build/stage1"):
             assert run([compiler], bad).returncode == 1, (compiler, bad)
-    assert run(["build/stage1"], b'x' * 8099).returncode == 2
-    assert run(["build/stage1"], Path("compiler/mailman.ltr").read_bytes()).returncode == 1
+    assert run(["build/stage1"], b'x' * 57344).returncode == 2
+    assert run(["build/stage1"], Path("compiler/mailman.ltr").read_bytes()).returncode == 0
     print("Stage 1: hello, texto, retornos, 100 expressões e entradas inválidas OK")
