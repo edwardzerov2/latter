@@ -6,6 +6,15 @@ Latter é uma proposta de linguagem de programação em que cada módulo tem a f
 
 **Estado experimental.** A Latter compila o próprio compilador em Linux x86-64. O projeto conserva uma implementação inicial em Assembly para reconstruir tudo a partir das fontes.
 
+## Comece aqui
+
+```sh
+make
+./mailman run examples/hello.ltr
+```
+
+Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
+
 ## Reproduzir o bootstrap
 
 ```sh
@@ -180,7 +189,7 @@ Sincerely,
     Developer.
 ```
 
-## Vocabulário atual e proposto
+## Biblioteca Math e vocabulário
 
 Após a saudação e antes de qualquer definição, use uma linha de importação por função. O módulo [Math](std/math.s) fornece três operações de inteiros.
 
@@ -192,7 +201,7 @@ From Math, import Max.
 
 `Sqrt(15)` devolve 3, a parte inteira da raiz. Entrada negativa encerra o processo com status 4. `Min(a,b)` e `Max(a,b)` comparam dois inteiros com sinal. Somente os nomes importados ficam visíveis. Não há carregamento de módulos externos. Execute `./mailman run examples/math.ltr` para testar.
 
-| Construção | Função proposta |
+| Construção | Função |
 | --- | --- |
 | `Dear` e `Sincerely` | Abrir e fechar o módulo |
 | `Let` e `Keep` | Declarar uma variável e uma constante |
@@ -202,21 +211,15 @@ From Math, import Max.
 | `Say` e `Ask` | Escrever e ler dados |
 | `From Math, import Sqrt.` | Importar uma função |
 
-A proposta combina programação imperativa e procedural com tipagem estática. O compilador deve rejeitar `Let number: Int = "Hello".` e identificar arquivo, linha, coluna, tipo esperado e tipo recebido.
+A proposta combina programação imperativa e procedural com tipagem estática. O compilador consegue rejeitar `Let number: Int = "Hello".` e mostrar onde o tipo recebido difere do esperado.
 
 Além de `Int`, arrays de inteiros e `String`, os tipos candidatos são `UInt`, `Float`, `Bool`, `Char`, `Byte`, `Void` e `Ptr`. Estruturas e enumerações vêm depois. A largura dos tipos, as regras de conversão, a mutabilidade e a segurança de ponteiros ainda precisam de especificação.
 
 ## Compilador — mailman
 
-O plano original previa NASM. A primeira implementação usa GNU as, GNU ld, a convenção de chamadas System V AMD64 e chamadas diretas ao kernel. Os dois compiladores produzem executáveis ELF sem depender de libc, LLVM ou máquina virtual.
+A primeira geração do compilador usa Assembly x86-64 em sintaxe Intel. A segunda implementação é escrita em Latter. Ambas leem bytes da entrada padrão, reconhecem as instruções por descida recursiva e emitem Assembly durante a análise. Cada uma tem sua própria tabela de símbolos. Nenhuma delas mantém uma árvore sintática completa.
 
-1. Ler o arquivo `.ltr` e separar palavras, literais, operadores e pontuação, preservando a posição de cada token.
-2. Validar a gramática e construir uma árvore sintática.
-3. Resolver nomes e escopos, conferir argumentos e validar os tipos das expressões.
-4. Emitir Assembly, montar o arquivo objeto com GNU as e ligar o executável com ld.
-5. Introduzir uma representação intermediária quando houver necessidade de otimizações ou de outro alvo, como AArch64.
-
-Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbolos e uma arena que possa ser liberada ao fim da compilação. Para os programas gerados, começar com a pilha para chamadas e variáveis locais. O modelo de alocação dinâmica continua em aberto.
+O lançador passa a saída para GNU as e GNU ld. O resultado é um executável ELF que faz chamadas de sistema diretamente ao kernel Linux. As funções em Latter usam uma convenção própria, com argumentos na pilha e retorno em RAX. Essa convenção interna não oferece interoperabilidade direta com bibliotecas C.
 
 ## Marcos
 
@@ -229,8 +232,6 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 - [x] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
 - [x] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
 
-## Ferramentas planejadas
+## O que ainda está em aberto
 
-O compilador `mailman` poderá oferecer `build`, `run`, `check` e `emit --asm`. O gerenciador de pacotes `postman` cuidará da inicialização de projetos, dependências, versões e publicação. A biblioteca padrão começará com entrada e saída, memória, texto, arquivos, tempo e terminal.
-
-A organização sugerida separa `bootstrap/x86_64/`, `compiler/`, `std/`, `postman/`, `examples/`, `tests/` e `docs/`. Os comandos, a estrutura de diretórios, o significado da assinatura e a licença ainda estão em discussão.
+O gerenciador de pacotes `postman`, módulos externos, outras arquiteturas, alocação dinâmica e uma interface para bibliotecas C ainda não foram implementados. A escolha da licença permanece em aberto.

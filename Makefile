@@ -39,6 +39,8 @@ verify: bootstrap test-stage1
 	LATTER_STAGE=0 sh tests/test.sh
 	LATTER_STAGE=2 sh tests/test.sh
 	LATTER_STAGE=2 python3 tests/snake.py
+	LATTER_STAGE=0 python3 tests/guide.py
+	LATTER_STAGE=2 python3 tests/guide.py
 
 .PHONY: package test-package
 package: bootstrap
