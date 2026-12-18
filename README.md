@@ -58,6 +58,23 @@ make test
 
 O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separadas. Para evitar sobrescrita, escolha um destino novo em cada build.
 
+### Pacote portátil para Linux x86-64
+
+`make test-package` executa o bootstrap, prepara um arquivo tar.gz e testa os quatro compiladores a partir de uma pasta temporária. A geração do pacote requer GNU tar e gzip. Para usar o pacote, mantenha os diretórios juntos, com `as` e `ld` instalados. O lançador aceita links simbólicos.
+
+```sh
+make test-package
+cd build
+sha256sum -c latter-linux-x86_64.tar.gz.sha256
+tar -xzf latter-linux-x86_64.tar.gz
+cd latter-linux-x86_64
+./mailman --help
+LATTER_STAGE=2 ./mailman run examples/math.ltr
+./examples/play-snake
+```
+
+A pasta extraída contém executáveis e os arquivos necessários para usá-los. Para recompilar a linguagem, use o repositório. Os testes do pacote também verificam nomes de arquivo com espaços e recusam substituir um arquivo de destino existente.
+
 ### Diagnósticos
 
 `./mailman check carta.ltr` verifica a fonte sem criar executável. Ao encontrar um erro, o lançador retorna um status diferente de zero e imprime a posição em stderr.

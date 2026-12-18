@@ -1,13 +1,27 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+root=$(dirname -- "$(readlink -f -- "$0")")
+usage() {
+    cat <<'HELP'
+Mailman · Latter para Linux x86-64
+  mailman check arquivo.ltr              Verifica a carta
+  mailman emit  arquivo.ltr              Envia Assembly para stdout
+  mailman build arquivo.ltr [destino]    Cria um ELF (padrão a.out)
+  mailman run   arquivo.ltr              Compila e executa sem guardar o ELF
+
+LATTER_STAGE=0 usa o bootstrap em Assembly. Os valores 1, 2 e 3 selecionam
+os compiladores escritos em Latter, disponíveis após make bootstrap.
+HELP
+}
 case "${1-}" in
+    --help|-h|help) usage; exit 0 ;;
+    --version|version) echo "Mailman experimental · Linux x86-64 · geração ${LATTER_STAGE:-0}"; exit 0 ;;
     build|run|emit|check) ;;
-    *) echo "uso: mailman {build|run|emit|check} arquivo.ltr [saída para build]" >&2; exit 2 ;;
+    *) usage >&2; exit 2 ;;
 esac
 [ "$#" = 2 ] || { [ "$#" = 3 ] && [ "$1" = build ]; } || exit 2
 tmp=$(mktemp -d)
-tmp=$(cd "$tmp" && pwd)
+tmp=$(CDPATH= cd -- "$tmp" && pwd)
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 # Preserve byte columns and keep control bytes out of the terminal.
