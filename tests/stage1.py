@@ -1,4 +1,5 @@
 """Compare the observable behaviour of both compilers on the shared subset."""
+import math
 import operator
 import random
 import subprocess
@@ -51,6 +52,14 @@ with tempfile.TemporaryDirectory() as folder:
     expected = ''.join(f"{value}\n" for _, value in cases)
     source = 'Dear Main,\n' + ''.join('Say '+case+'.\n' for case, _ in cases) + 'Sincerely, A.'
     compare(source.encode(), work, expected.encode())
+    roots = [0, 1, 2, 2**63-1]
+    for base in (2, 255, 65535, 2**30, 3037000499):
+        roots.extend((base**2-1, base**2, base**2+1))
+    roots.extend(RNG.randrange(2**63) for _ in range(500))
+    source = 'Dear Main, From Math, import Sqrt.\n'
+    source += ''.join(f'Say Sqrt({x}).\n' for x in roots) + 'Sincerely, Math.'
+    expected = ''.join(f'{math.isqrt(x)}\n' for x in roots)
+    compare(source.encode(), work, expected.encode())
     invalid = [
         b'', b'Dear Main,', b'Dear Main, Sincerely, 1.',
         b'Dear MainX, Sincerely, Me.', b'Dear Main, Return 1. Sincerely, A. tail',
@@ -63,4 +72,4 @@ with tempfile.TemporaryDirectory() as folder:
             assert run([compiler], bad).returncode == 1, (compiler, bad)
     assert run(["build/stage1"], b'x' * 57344).returncode == 2
     assert run(["build/stage1"], Path("compiler/mailman.ltr").read_bytes()).returncode == 0
-    print("Stage 1: hello, texto, retornos, 100 expressões e entradas inválidas OK")
+    print("Stage 1: hello, texto, retornos, 100 expressões, 519 raízes e entradas inválidas OK")

@@ -3,7 +3,8 @@
 Esta referência descreve o que o compilador em Assembly aceita. Na EBNF abaixo, colchetes indicam opção, chaves indicam repetição, barras verticais separam alternativas e aspas delimitam terminais. Os nomes diferenciam maiúsculas e minúsculas.
 
 ```ebnf
-letter     = "Dear" "Main" "," { function } block "Sincerely" "," id "." ;
+letter     = "Dear" "Main" "," { import } { function } block "Sincerely" "," id "." ;
+import     = "From" "Math" "," "import" ("Sqrt" | "Min" | "Max") "." ;
 function   = "Define" name "(" [ parameter { "," parameter } ] ")"
              ":" "Int" "," block "End" "." ;
 parameter  = name ":" "Int" [ "[" "]" ] ;
@@ -33,7 +34,7 @@ number     = digit { digit } ;
 ## Regras léxicas
 
 - `letterASCII` cobre A–Z e a–z. `digit` cobre 0–9. Zeros à esquerda são decimais.
-- `name` é um `id` exceto Dear, Sincerely, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, End, Int, Len, String, Not, And e Or. A assinatura aceita qualquer `id`.
+- `name` é um `id` exceto Dear, Sincerely, From, import, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, End, Int, Len, String, Not, And e Or. A assinatura aceita qualquer `id`.
 - `character` usa aspas simples em torno de um byte entre 32 e 126. `text` usa aspas duplas em torno de zero ou mais bytes a partir de 32, exceto aspas duplas. Não há escapes. Nem o compilador nem o programa gerado validam UTF-8.
 - Espaço, tabulação, CR e LF separam tokens. Fora de literais, `#` inicia um comentário até LF ou fim de arquivo.
 - Exceção ao terminador de `say` e `put` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.

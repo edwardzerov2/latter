@@ -296,4 +296,29 @@ letter 'Return (1 + 2.'
 bad "2:14: esperado ')'"
 letter 'Say 42'
 bad "3:1: esperado '.'"
+check examples/math.ltr '5
+7
+3037000499'
+ok 'From Math, import Sqrt. Say Sqrt(0). Say Sqrt(1). Say Sqrt(15). Say Sqrt(16). Say Sqrt(17).' '0
+1
+3
+4
+4'
+ok 'From Math, import Min. From Math, import Max.
+    Say Min(-9223372036854775807-1,0). Say Max(-2,-10).' '-9223372036854775808
+-2'
+for src in 'From Math, import Foo.' 'From Missing, import Sqrt.' \
+    'From Math, import Sqrt. From Math, import Sqrt.' \
+    'From Math, import Sqrt. Define Sqrt(n: Int): Int, Return n. End.' \
+    'From Math, import Sqrt. Say Max(1,2).' 'From Math, import Min. Say Min(1).' \
+    'Say 0. From Math, import Sqrt.'; do
+    letter "$src"
+    bad '2:'
+done
+letter 'From Math, import Sqrt. Say Sqrt(-1).'
+status=0
+./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
+test "$status" = 4
+grep -q 'Sqrt espera' "$t/error"
+n=$((n+1))
 echo "$n testes passaram"

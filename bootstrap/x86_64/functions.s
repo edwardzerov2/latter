@@ -64,15 +64,7 @@ definitions:
     ret
 define:
     call binding_name
-    call find_function
-    jc duplicate_function
-    cmp rbx, 256
-    jae too_many_functions
-    mov rcx, rbx
-    shl rcx, 4
-    mov [functions+rcx], r8
-    mov [functions+rcx+8], r9
-    inc qword ptr [fn_count]
+    call register_function
     mov rax, [fn_count]
     mov [current], rax
     need "("
@@ -168,3 +160,15 @@ wrong_count:
 wrong_arity:
     mov r12, r8
     fail "quantidade incorreta de argumentos"
+
+register_function:
+    call find_function
+    jc duplicate_function
+    cmp rbx, 256
+    jae too_many_functions
+    mov rcx, rbx
+    shl rcx, 4
+    mov [functions+rcx], r8
+    mov [functions+rcx+8], r9
+    inc qword ptr [fn_count]
+    ret

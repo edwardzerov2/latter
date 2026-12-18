@@ -1,7 +1,7 @@
 .PHONY: all test clean
 all: build/mailman
 
-build/mailman: bootstrap/x86_64/mailman.s $(wildcard bootstrap/x86_64/*.s)
+build/mailman: bootstrap/x86_64/mailman.s $(wildcard bootstrap/x86_64/*.s) std/math.s
 	mkdir -p build
 	as --64 -o build/mailman.o $<
 	ld -o $@ build/mailman.o

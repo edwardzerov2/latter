@@ -52,7 +52,7 @@ Dear Main,
     # 0 cursor, 1 símbolos, 2 bytes locais, 3 funções, 4 rótulos, 5 função atual.
     # Símbolos usam 4 palavras a partir de 8. Funções usam 12 a partir de 1040.
     Define Word(s: Int[], start: Int, size: Int): Int,
-        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNot".
+        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNotFromMathimportSqrtMinMax".
         If Peek(s) < 0, Return 0. End.
         Let i: Int = 0.
         While i < size,
@@ -115,6 +115,8 @@ Dear Main,
         If Word(s,76,3), Return 1. End.
         If Word(s,79,2), Return 1. End.
         If Word(s,81,3), Return 1. End.
+        If Word(s,84,4), Return 1. End.
+        If Word(s,92,6), Return 1. End.
         Return 0.
     End.
 
@@ -614,6 +616,35 @@ Dear Main,
         Return Frame(s).
     End.
 
+    Define ImportMath(s: Int[]): Int,
+        If Not Word(s,88,4), Return 0. End.
+        If Not Need(s,','), Return 0. End.
+        If Not Word(s,92,6), Return 0. End.
+        If Peek(s) < 0, Return 0. End.
+        Keep name: Int = s[0].
+        If Find(s,name,1040,12,s[3]), s[1033] = 6. Return 0. End.
+        If s[3] == 0,
+            Put ".include ". Put 34. Put "std/math.s". Put 34. Put 10.
+        End.
+        Keep fn: Int = 1040+s[3]*12.
+        s[fn] = name.
+        s[fn+1] = 2.
+        s[3] = s[3]+1.
+        If Not Label('F',fn), Return 0. End.
+        If Word(s,98,4),
+            s[fn+1] = 1.
+            Say "jmp math_sqrt".
+        Otherwise,
+            If Word(s,102,3),
+                Say "jmp math_min".
+            Otherwise,
+                If Not Word(s,105,3), s[1033] = 7. Return 0. End.
+                Say "jmp math_max".
+            End.
+        End.
+        Return Need(s,'.').
+    End.
+
     Define Translate(s: Int[]): Int,
         If Word(s,0,4) == 0, Return 0. End.
         If Word(s,4,4) == 0, Return 0. End.
@@ -622,6 +653,9 @@ Dear Main,
         Put ".include ". Put 34. Put "bootstrap/x86_64/terminal.s". Put 34. Put 10.
         Put ".include ". Put 34. Put "bootstrap/x86_64/runtime.s". Put 34. Put 10.
         Say "jmp .F0".
+        While Word(s,84,4),
+            If Not ImportMath(s), Return 0. End.
+        End.
         While Word(s,26,6),
             If Function(s) == 0, Return 0. End.
         End.
@@ -659,6 +693,8 @@ Dear Main,
         If s[1033] == 3, Say "funcao desconhecida". Return 1. End.
         If s[1033] == 4, Say "atribuicao a constante". Return 1. End.
         If s[1033] == 5, Say "esperado Int, recebido String". Return 1. End.
+        If s[1033] == 6, Say "funcao duplicada". Return 1. End.
+        If s[1033] == 7, Say "funcao desconhecida em Math". Return 1. End.
         If s[6], Say "variavel desconhecida". Otherwise, Say "sintaxe ou tipo invalido". End.
         Return 1.
     End.

@@ -73,6 +73,7 @@ parse:
     need Main
     need ","
     line "jmp .Lmain"
+    call imports
     call definitions
     line ".Lmain:"
     call frame_start
@@ -273,6 +274,8 @@ done:
 binding_name:
     call skip
     mov rbp, r12
+    accept From, reserved
+    accept import, reserved
     accept Define, reserved
     accept Dear, reserved
     accept Sincerely, reserved
@@ -694,6 +697,7 @@ error:
 
 .include "bootstrap/x86_64/references.s"
 .include "bootstrap/x86_64/functions.s"
+.include "bootstrap/x86_64/imports.s"
 .include "bootstrap/x86_64/arrays.s"
 .include "bootstrap/x86_64/strings.s"
 .section .rodata

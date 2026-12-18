@@ -1,0 +1,16 @@
+Dear Main,
+
+    From Math, import Sqrt.
+    From Math, import Min.
+    From Math, import Max.
+
+    Define Distance(x: Int, y: Int): Int,
+        Return Sqrt(x*x + y*y).
+    End.
+
+    Say Distance(3, 4).
+    Say Max(-5, Min(7, 10)).
+    Say Sqrt(9223372036854775807).
+
+Sincerely,
+    Developer.

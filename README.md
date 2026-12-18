@@ -81,7 +81,7 @@ As colunas contam bytes a partir de 1. A prévia substitui bytes fora do ASCII i
 - Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
 - Na geração 0, limites de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
 
-O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
+O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. O mecanismo de importação atual reconhece apenas a biblioteca Math.
 
 Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say` ou `Put`. O segundo escreve um literal sem acrescentar quebra de linha.
 
@@ -158,7 +158,15 @@ Sincerely,
 
 ## Vocabulário atual e proposto
 
-A importação com `From` ainda é uma proposta.
+Após a saudação e antes de qualquer definição, use uma linha de importação por função. O módulo [Math](std/math.s) fornece três operações de inteiros.
+
+```text
+From Math, import Sqrt.
+From Math, import Min.
+From Math, import Max.
+```
+
+`Sqrt(15)` devolve 3, a parte inteira da raiz. Entrada negativa encerra o processo com status 4. `Min(a,b)` e `Max(a,b)` comparam dois inteiros com sinal. Somente os nomes importados ficam visíveis. Não há carregamento de módulos externos. Execute `./mailman run examples/math.ltr` para testar.
 
 | Construção | Função proposta |
 | --- | --- |
