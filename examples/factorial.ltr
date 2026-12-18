@@ -1,0 +1,14 @@
+Dear Main,
+
+    Define Factorial(n: Int): Int,
+        If n <= 1,
+            Return 1.
+        End.
+        Return n * Factorial(n - 1).
+    End.
+
+    Say Factorial(10).
+    Return 0.
+
+Sincerely,
+    Developer.

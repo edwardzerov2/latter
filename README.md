@@ -30,7 +30,7 @@ O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separad
 - Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
 - Limites iniciais de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
 
-O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Funções, outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
+O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
 
 ## Uma primeira carta
 
@@ -44,9 +44,17 @@ Sincerely,
     Developer.
 ```
 
-O primeiro teste de ponta a ponta consiste em compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem. O ponto depois das aspas termina a instrução.
+O primeiro teste de ponta a ponta consiste em compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem e também permite omitir o terminador externo.
 
-## Proposta futura de sintaxe e tipos
+## Funções e recursão
+
+Declare as funções logo após a saudação, antes das instruções de Main. Cada função recebe zero ou mais parâmetros `Int` por valor e devolve um `Int`. Os argumentos são avaliados da esquerda para a direita. Uma função que chega ao fim sem executar `Return` devolve zero.
+
+O compilador conhece a assinatura antes de ler o corpo. Assim, uma função pode chamar a si mesma ou qualquer função anterior. Chamadas a funções declaradas depois, recursão mútua e definições aninhadas ainda não são aceitas. Há um limite de 256 funções e 256 parâmetros e variáveis visíveis por função, somados.
+
+Cada chamada tem suas próprias variáveis locais na pilha. A convenção interna coloca os argumentos na pilha e o resultado em RAX. O limite de recursão em execução depende da pilha disponível no sistema. O compilador não detecta recursão infinita.
+
+Execute `./mailman run examples/factorial.ltr` para calcular 10! (3628800) ou `./mailman run examples/add.ltr` para executar esta carta.
 
 ```text
 Dear Main,
@@ -70,6 +78,10 @@ Dear Main,
 Sincerely,
     Developer.
 ```
+
+## Vocabulário atual e proposto
+
+As construções `Keep`, `Ask` e `From` abaixo ainda são propostas.
 
 | Construção | Função proposta |
 | --- | --- |
@@ -101,7 +113,7 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 - [ ] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
 - [x] Compilar a primeira carta com `Say` e `Return`.
 - [x] Implementar aritmética inteira, variáveis, condicionais e laços.
-- [ ] Implementar funções e recursão.
+- [x] Implementar funções de inteiros e recursão direta.
 - [ ] Adicionar arrays, entrada de teclado, temporizadores e saída de terminal.
 - [ ] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
 - [ ] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.

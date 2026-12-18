@@ -1,0 +1,20 @@
+Dear Main,
+
+    Define Add(a: Int, b: Int): Int,
+        Return a + b.
+    End.
+
+    Let counter: Int = 0.
+    While counter < 3,
+        If counter == 0,
+            Say "Starting."
+        Otherwise,
+            Say counter.
+        End.
+        counter = Add(counter, 1).
+    End.
+
+    Return 0.
+
+Sincerely,
+    Developer.

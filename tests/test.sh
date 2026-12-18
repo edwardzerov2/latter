@@ -79,4 +79,51 @@ grep -q 'divisao por zero' "$t/error"
 n=$((n+1))
 ok 'Say (-9223372036854775807-1)/-1. Say 6/2.' '-9223372036854775808
 3'
+check examples/add.ltr 'Starting.
+1
+2'
+check examples/factorial.ltr 3628800
+ok 'Define Fib(n: Int): Int,
+        If n < 2, Return n. End.
+        Let a: Int = Fib(n-1).
+        Let b: Int = Fib(n-2).
+        Return a+b.
+    End.
+    Let a: Int = 77. Say Fib(12). Say a.' '144
+77'
+ok 'Define Zero(): Int, End.
+    Define Digits(a: Int,b: Int,c: Int): Int,
+        Return 100*a + 10*b + c.
+    End.
+    Say Digits(1, Digits(Zero(),0,2),3).' 123
+ok 'Define Change(n: Int): Int,
+        n = n+1. Return n.
+    End.
+    Define Twice(x: Int): Int, Return Change(Change(x)). End.
+    Let n: Int=8. Say Twice(n). Say n.' '10
+8'
+ok 'Define Trace(x: Int): Int, Say x. Return x. End.
+    Define Sub(x: Int,y: Int): Int, Return x-y. End.
+    Say Sub(Trace(9),Trace(4)).' '9
+4
+5'
+ok 'Define Sum(n: Int): Int,
+        If n == 0, Return 0. End.
+        Let saved: Int=n.
+        Return Sum(n-1)+saved.
+    End. Say Sum(1000).' 500500
+ok 'Define Loop(n: Int): Int,
+        Let a: Int=0.
+        While n, Let b: Int=n*2. a=a+b. n=n-1. End.
+        Return a.
+    End. Say Loop(10).' 110
+for src in 'Say Missing(1).' 'Define A(x: Int): Int, End. Say A().' \
+ 'Define A(): Int, End. Say A(1).' 'Define A(): Int, End. Define A(): Int, End.' \
+ 'Define F(a: Int,a: Int): Int, End.' 'Define F(a: Int): Int, Let a: Int=0. End.' \
+ 'Define F(a: Int): Int, End. Say a.' 'Define F(): Int, Return Later(). End. Define Later(): Int, End.' \
+ 'Define F(): Int, Define G(): Int, End. End.' 'Define If(): Int, End.' \
+ 'Define F(): Int, End. Say F(1,).' 'Let Define: Int=2.'; do
+    letter "$src"
+    bad '2:'
+done
 echo "$n testes passaram"

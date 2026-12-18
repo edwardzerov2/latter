@@ -69,6 +69,10 @@ parse:
     need Dear
     need Main
     need ","
+    line "jmp .Lmain"
+    call definitions
+    line ".Lmain:"
+    call frame_start
     call block
     need Sincerely
     need ","
@@ -79,7 +83,7 @@ parse:
     jne syntax
     line "xor edi, edi"
     line "jmp finish"
-    line ".lcomm slots, 2048"
+    call frame_end
     line ".section .note.GNU-stack"
     mov rdx, rdi
     lea rsi, [rip+out]
@@ -178,14 +182,17 @@ identifier:
     sub r9, r8
     ret
 lookup:
+    lea r10, [rip+names]
+    mov r11, r15
+find_name:
     xor ebx, ebx
-1:  cmp rbx, r15
+1:  cmp rbx, r11
     je miss
     mov rcx, rbx
     shl rcx, 4
-    cmp [names+rcx+8], r9
+    cmp [r10+rcx+8], r9
     jne 3f
-    mov rdx, [names+rcx]
+    mov rdx, [r10+rcx]
     xor ecx, ecx
 2:  mov al, [rdx+rcx]
     cmp al, [r8+rcx]
@@ -199,6 +206,7 @@ lookup:
     jmp 1b
 variable:
     call identifier
+resolve_variable:
     call lookup
     jc 1f
     mov r12, r8
@@ -239,7 +247,10 @@ done:
     pop r15
     dec qword ptr [depth]
     ret
-declare:
+binding_name:
+    call skip
+    mov rbp, r12
+    accept Define, reserved
     accept Dear, reserved
     accept Sincerely, reserved
     accept Say, reserved
@@ -250,11 +261,16 @@ declare:
     accept While, reserved
     accept End, reserved
     accept Int, reserved
-    call identifier
+    jmp identifier
+new_name:
+    call binding_name
     call lookup
     jc duplicate
     cmp r15, 256
     jae full
+    ret
+declare:
+    call new_name
     push r8
     push r9
     need ":"
@@ -268,10 +284,9 @@ declare:
     mov rbx, r15
     inc r15
 store_value:
-    emit "mov [rip+slots+"
-    lea rax, [rbx*8]
-    call number
-    line "], rax"
+    emit "mov "
+    call slot
+    line ", rax"
 period:
     need "."
     jmp stmt
@@ -285,6 +300,12 @@ full:
     fail "limite de 256 variaveis"
 result:
     call expression
+    cmp qword ptr [current], 0
+    je 1f
+    line "leave"
+    line "ret"
+    jmp period
+1:
     line "mov rdi, rax"
     line "jmp finish"
     jmp period
@@ -452,11 +473,12 @@ atom:
     sub eax, '0'
     cmp eax, 9
     jbe integer
-    call variable
-    emit "mov rax, [rip+slots+"
-    lea rax, [rbx*8]
-    call number
-    line "]"
+    call identifier
+    accept "(", invoke
+    call resolve_variable
+    emit "mov rax, "
+    call slot
+    line ""
     ret
 negative:
     call unary
@@ -524,6 +546,7 @@ error:
     mov edi, 1
     jmp finish
 
+.include "bootstrap/x86_64/functions.s"
 .section .rodata
 runtime:
     .incbin "bootstrap/x86_64/io.s"
