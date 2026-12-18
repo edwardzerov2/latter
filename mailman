@@ -6,7 +6,7 @@ usage() {
 Mailman · Latter para Linux x86-64
   mailman check arquivo.ltr              Verifica a carta
   mailman emit  arquivo.ltr              Envia Assembly para stdout
-  mailman build arquivo.ltr [destino]    Cria um ELF (padrão a.out)
+  mailman build arquivo.ltr [destino]    Cria um ELF ou uma aplicação EFI
   mailman run   arquivo.ltr              Compila e executa sem guardar o ELF
 
 LATTER_STAGE=0 usa o bootstrap em Assembly. Os valores 1, 2 e 3 selecionam
@@ -68,11 +68,22 @@ case "$1" in
     emit) cat "$tmp/program.s"; exit 0 ;;
 esac
 (cd "$root" && as --64 -o "$tmp/program.o" "$tmp/program.s")
-ld -o "$tmp/program" "$tmp/program.o"
+if grep -Fxq '.include "kernel/platform.s"' "$tmp/program.s"; then
+    if [ "$1" = run ]; then
+        echo "Dear Kernel requer firmware UEFI. Use make usb ou make qemu-usb." >&2
+        exit 2
+    fi
+    ld -mi386pep --image-base 0x400000 --subsystem 10 --entry efi_main \
+        --no-insert-timestamp --enable-reloc-section --strip-all -o "$tmp/program" "$tmp/program.o"
+    default=BOOTX64.EFI
+else
+    ld -o "$tmp/program" "$tmp/program.o"
+    default=a.out
+fi
 if [ "$1" = run ]; then
     "$tmp/program"
 else
-    out=${3:-a.out}
+    out=${3:-$default}
     if [ -e "$out" ] || [ -L "$out" ]; then
         echo "destino já existe: $out" >&2
         exit 1

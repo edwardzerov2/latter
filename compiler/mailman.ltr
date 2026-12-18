@@ -52,7 +52,7 @@ Dear Main,
     # 0 cursor, 1 símbolos, 2 bytes locais, 3 funções, 4 rótulos, 5 função atual.
     # Símbolos usam 4 palavras a partir de 8. Funções usam 12 a partir de 1040.
     Define Word(s: Int[], start: Int, size: Int): Int,
-        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNotFromMathimportSqrtMinMaxBreakContinue".
+        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNotFromMathimportSqrtMinMaxBreakContinueKernelNative".
         If Peek(s) < 0, Return 0. End.
         Let i: Int = 0.
         While i < size,
@@ -118,6 +118,7 @@ Dear Main,
         If Word(s,84,4), Return 1. End.
         If Word(s,92,6), Return 1. End.
         If Word(s,108,5) Or Word(s,113,8), Return 1. End.
+        If s[1036] And Word(s,127,6), Return 1. End.
         Return 0.
     End.
 
@@ -282,11 +283,19 @@ Dear Main,
             End.
         End.
         If found == 0,
+            If s[1036] And Word(s,127,6),
+                If Not Need(s,'(') Or Not Need(s,')'), Return 0. End.
+                Say "movzx eax, byte ptr [rip+native_mode]".
+                found = 1.
+            End.
+        End.
+        If found == 0,
             If Word(s,64,3),
                 If Need(s,'(') == 0, Return 0. End.
                 If Take(s,')'),
                     Say "mov rax, -1".
                 Otherwise,
+                    If s[1036], Return 0. End.
                     If Expression(s,-1,depth+1) == 0, Return 0. End.
                     If Need(s,')') == 0, Return 0. End.
                 End.
@@ -658,14 +667,19 @@ Dear Main,
 
     Define Translate(s: Int[]): Int,
         If Word(s,0,4) == 0, Return 0. End.
-        If Word(s,4,4) == 0, Return 0. End.
-        If Need(s,',') == 0, Return 0. End.
-        Put ".include ". Put 34. Put "bootstrap/x86_64/io.s". Put 34. Put 10.
-        Put ".include ". Put 34. Put "bootstrap/x86_64/terminal.s". Put 34. Put 10.
-        Put ".include ". Put 34. Put "bootstrap/x86_64/runtime.s". Put 34. Put 10.
-        Say "jmp .F0".
-        While Word(s,84,4),
-            If Not ImportMath(s), Return 0. End.
+        s[1036] = Word(s,121,6).
+        If Not s[1036] And Not Word(s,4,4), Return 0. End.
+        If Not Need(s,','), Return 0. End.
+        If s[1036],
+            Put ".include ". Put 34. Put "kernel/platform.s". Put 34. Put 10.
+        Otherwise,
+            Put ".include ". Put 34. Put "bootstrap/x86_64/io.s". Put 34. Put 10.
+            Put ".include ". Put 34. Put "bootstrap/x86_64/terminal.s". Put 34. Put 10.
+            Put ".include ". Put 34. Put "bootstrap/x86_64/runtime.s". Put 34. Put 10.
+            Say "jmp .F0".
+            While Word(s,84,4),
+                If Not ImportMath(s), Return 0. End.
+            End.
         End.
         While Word(s,26,6),
             If Function(s) == 0, Return 0. End.

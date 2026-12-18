@@ -15,6 +15,12 @@ make
 
 Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
 
+## Terminal em pendrive UEFI
+
+`make usb` gera `build/usb/Latter-USB.zip` para PCs x86-64 UEFI. A pasta EFI pode ser copiada para a raiz de um pendrive FAT32 vazio. O ZIP também inclui uma imagem de disco. O sistema inicia no console do firmware e aceita `help` e `status`. O comando `boot` transfere o controle ao kernel experimental, que precisa de PS/2 ou COM1 para entrada.
+
+Leia o [guia de inicialização e limitações](docs/usb.md) antes de testar. A implementação está em [kernel/kernel.ltr](kernel/kernel.ltr). A geração inicial em Assembly continua voltada ao Linux. O alvo `Dear Kernel,` usa o compilador escrito em Latter.
+
 ## Reproduzir o bootstrap
 
 ```sh

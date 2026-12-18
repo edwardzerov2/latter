@@ -729,6 +729,7 @@ error:
 runtime:
     .incbin "bootstrap/x86_64/io.s"
     .incbin "bootstrap/x86_64/terminal.s"
+    .incbin "bootstrap/x86_64/print.s"
     .incbin "bootstrap/x86_64/runtime.s"
     .byte 0
 .text
