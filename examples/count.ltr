@@ -1,0 +1,15 @@
+Dear Main,
+
+    Let counter: Int = 0.
+    While counter < 5,
+        If counter == 0,
+            Say "Starting."
+        Otherwise,
+            Say counter * counter.
+        End.
+        counter = counter + 1.
+    End.
+    Return 0.
+
+Sincerely,
+    Developer.

@@ -4,7 +4,33 @@
 
 Latter é uma proposta de linguagem de programação em que cada módulo tem a forma de uma carta. A saudação identifica o módulo, o corpo contém instruções e a assinatura encerra o arquivo. A gramática deve permitir que o compilador interprete cada frase de maneira determinística.
 
-**Estado:** projeto em definição. Os exemplos descrevem a sintaxe proposta. Ainda não há compilador executável. O esboço original usava o nome Letter.
+**Estado:** primeiro compilador experimental para Linux x86-64. O esboço original usava o nome Letter.
+
+## Como testar
+
+Requisitos: GNU Make, GNU binutils (`as` e `ld`), shell POSIX, GNU coreutils e diff. O compilador e o código de execução são escritos em Assembly x86-64 com sintaxe Intel. O script `mailman` coordena o compilador, o montador e o linker.
+
+```sh
+make test
+./mailman run examples/hello.ltr
+./mailman check examples/count.ltr
+./mailman emit examples/count.ltr
+./mailman build examples/count.ltr build/count
+./build/count
+```
+
+O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separadas. Para evitar sobrescrita, escolha um destino novo em cada build.
+
+### Subconjunto implementado
+
+- Entrada `Dear Main,` e encerramento `Sincerely, Nome.`. A assinatura aceita um identificador ASCII e não altera o executável.
+- `Say` imprime uma expressão inteira ou um texto literal com quebra de linha. Não há escapes. Se o texto acaba em ponto, o terminador externo é opcional.
+- `Let x: Int = 1.`, atribuição, escopo de bloco sem sombreamento, `If`, `Otherwise`, `While`, `End` e `Return`. Zero é falso. Sem retorno explícito, o processo termina com zero.
+- Parênteses, menos unário, multiplicação e divisão, soma e subtração, depois uma comparação opcional (`== != < <= > >=`). Comparações produzem 0 ou 1.
+- Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
+- Limites iniciais de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
+
+O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Funções, outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
 
 ## Uma primeira carta
 
@@ -18,9 +44,9 @@ Sincerely,
     Developer.
 ```
 
-O primeiro teste de ponta a ponta será compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem. O ponto depois das aspas termina a instrução.
+O primeiro teste de ponta a ponta consiste em compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem. O ponto depois das aspas termina a instrução.
 
-## Sintaxe e tipos
+## Proposta futura de sintaxe e tipos
 
 ```text
 Dear Main,
@@ -60,12 +86,12 @@ Começar com inteiros, comparações e texto literal. Os tipos candidatos são `
 
 ## Compilador — mailman
 
-O plano é escrever o primeiro compilador em Assembly x86-64 para Linux. Usar NASM, GNU ld, a convenção de chamadas System V AMD64 e chamadas diretas ao kernel. A meta inicial é produzir executáveis ELF sem depender de libc, LLVM ou máquina virtual.
+O plano é escrever o primeiro compilador em Assembly x86-64 para Linux. O plano original previa NASM. A primeira implementação usa GNU as, GNU ld, a convenção de chamadas System V AMD64 e chamadas diretas ao kernel. A meta inicial é produzir executáveis ELF sem depender de libc, LLVM ou máquina virtual.
 
 1. Ler o arquivo `.ltr` e separar palavras, literais, operadores e pontuação, preservando a posição de cada token.
 2. Validar a gramática e construir uma árvore sintática.
 3. Resolver nomes e escopos, conferir argumentos e validar os tipos das expressões.
-4. Emitir Assembly, montar o arquivo objeto com NASM e ligar o executável com ld.
+4. Emitir Assembly, montar o arquivo objeto com GNU as e ligar o executável com ld.
 5. Introduzir uma representação intermediária quando houver necessidade de otimizações ou de outro alvo, como AArch64.
 
 Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbolos e uma arena que possa ser liberada ao fim da compilação. Para os programas gerados, começar com a pilha para chamadas e variáveis locais. O modelo de alocação dinâmica continua em aberto.
@@ -73,8 +99,9 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 ## Marcos
 
 - [ ] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
-- [ ] Compilar a primeira carta com `Say` e `Return`.
-- [ ] Implementar aritmética, variáveis, condicionais, laços, funções e recursão.
+- [x] Compilar a primeira carta com `Say` e `Return`.
+- [x] Implementar aritmética inteira, variáveis, condicionais e laços.
+- [ ] Implementar funções e recursão.
 - [ ] Adicionar arrays, entrada de teclado, temporizadores e saída de terminal.
 - [ ] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
 - [ ] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.

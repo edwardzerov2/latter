@@ -1,0 +1,534 @@
+.intel_syntax noprefix
+# Private convention: r12 cursor, r13 EOF, rdi output cursor,
+# r14 next label, r15 number of visible Int slots. Input has a zero sentinel.
+.equ LIMIT, 65536
+.bss
+src: .skip LIMIT+1
+out: .skip 16777216
+names: .skip 256*16
+depth: .skip 8
+.text
+.global _start
+
+.macro literal str
+    .pushsection .rodata
+.Lstr\@: .asciz "\str"
+    .popsection
+    lea rsi, [rip+.Lstr\@]
+.endm
+.macro emit str
+    literal "\str"
+    call copy
+.endm
+.macro line str
+    emit "\str"
+    mov al, 10
+    stosb
+.endm
+.macro accept word, target
+    literal "\word"
+    call match
+    jc \target
+.endm
+.macro need word
+    literal "\word"
+    call match
+    jnc syntax
+.endm
+.macro fail msg
+    literal "\msg"
+    jmp error
+.endm
+
+_start:
+    lea r12, [rip+src]
+    mov r13, r12
+read_more:
+    xor eax, eax
+    xor edi, edi
+    mov rsi, r13
+    lea rdx, [r12+LIMIT+1]
+    sub rdx, r13
+    syscall
+    cmp rax, -4
+    je read_more
+    test rax, rax
+    js io_error
+    jz parse
+    add r13, rax
+    lea rax, [r12+LIMIT]
+    cmp r13, rax
+    jbe read_more
+    fail "arquivo excede 64 KiB"
+parse:
+    lea rdi, [rip+out]
+    xor r14d, r14d
+    xor r15d, r15d
+    lea rsi, [rip+runtime]
+    call copy
+    need Dear
+    need Main
+    need ","
+    call block
+    need Sincerely
+    need ","
+    call identifier
+    need "."
+    call skip
+    cmp r12, r13
+    jne syntax
+    line "xor edi, edi"
+    line "jmp finish"
+    line ".lcomm slots, 2048"
+    line ".section .note.GNU-stack"
+    mov rdx, rdi
+    lea rsi, [rip+out]
+    sub rdx, rsi
+    call write_all
+    xor edi, edi
+    jmp finish
+
+# Emit constants only from compiler templates. String data is encoded as bytes.
+copy:
+    lodsb
+    test al, al
+    jz 1f
+    stosb
+    jmp copy
+1:  ret
+number:
+    xor edx, edx
+    mov ecx, 10
+    div rcx
+    push rdx
+    test rax, rax
+    jz 1f
+    call number
+1:  pop rax
+    add al, '0'
+    stosb
+    ret
+
+skip:
+    mov al, [r12]
+    cmp al, 32
+    je 1f
+    cmp al, 9
+    je 1f
+    cmp al, 10
+    je 1f
+    cmp al, 13
+    jne 2f
+1:  inc r12
+    jmp skip
+2:  ret
+
+# CF if AL is an identifier character.
+word_char:
+    cmp al, '0'
+    jb letter
+    cmp al, '9'
+    jbe yes
+letter:
+    cmp al, '_'
+    je yes
+    or al, 32
+    sub al, 'a'
+    cmp al, 26
+    ret
+yes:
+    stc
+    ret
+match:
+    call skip
+    xor ecx, ecx
+1:  mov al, [rsi+rcx]
+    test al, al
+    jz 2f
+    cmp al, [r12+rcx]
+    jne miss
+    inc rcx
+    jmp 1b
+2:  mov al, [rsi]
+    call letter
+    jnc matched
+    mov al, [r12+rcx]
+    call word_char
+    jc miss
+matched:
+    add r12, rcx
+    stc
+    ret
+miss:
+    clc
+    ret
+
+# Return pointer and length in r8, r9.
+identifier:
+    call skip
+    mov r8, r12
+    mov al, [r12]
+    call letter
+    jnc syntax
+1:  inc r12
+    mov al, [r12]
+    call word_char
+    jc 1b
+    mov r9, r12
+    sub r9, r8
+    ret
+lookup:
+    xor ebx, ebx
+1:  cmp rbx, r15
+    je miss
+    mov rcx, rbx
+    shl rcx, 4
+    cmp [names+rcx+8], r9
+    jne 3f
+    mov rdx, [names+rcx]
+    xor ecx, ecx
+2:  mov al, [rdx+rcx]
+    cmp al, [r8+rcx]
+    jne 3f
+    inc rcx
+    cmp rcx, r9
+    jb 2b
+    stc
+    ret
+3:  inc rbx
+    jmp 1b
+variable:
+    call identifier
+    call lookup
+    jc 1f
+    mov r12, r8
+    fail "variavel desconhecida"
+1:  ret
+
+enter_level:
+    inc qword ptr [depth]
+    cmp qword ptr [depth], 256
+    ja too_deep
+    ret
+too_deep:
+    fail "aninhamento excessivo"
+
+# A block stops before its delimiter. Drop its local bindings on return.
+block:
+    call enter_level
+    push r15
+stmt:
+    call skip
+    mov rbp, r12
+    accept Sincerely, done
+    accept End, done
+    accept Otherwise, done
+    accept Say, say
+    accept Return, result
+    accept Let, declare
+    accept If, condition
+    accept While, loop_begin
+    call variable
+    push rbx
+    need "="
+    call expression
+    pop rbx
+    jmp store_value
+done:
+    mov r12, rbp
+    pop r15
+    dec qword ptr [depth]
+    ret
+declare:
+    accept Dear, reserved
+    accept Sincerely, reserved
+    accept Say, reserved
+    accept Return, reserved
+    accept Let, reserved
+    accept If, reserved
+    accept Otherwise, reserved
+    accept While, reserved
+    accept End, reserved
+    accept Int, reserved
+    call identifier
+    call lookup
+    jc duplicate
+    cmp r15, 256
+    jae full
+    push r8
+    push r9
+    need ":"
+    need Int
+    need "="
+    call expression
+    mov rcx, r15
+    shl rcx, 4
+    pop qword ptr [names+rcx+8]
+    pop qword ptr [names+rcx]
+    mov rbx, r15
+    inc r15
+store_value:
+    emit "mov [rip+slots+"
+    lea rax, [rbx*8]
+    call number
+    line "], rax"
+period:
+    need "."
+    jmp stmt
+reserved:
+    mov r12, rbp
+    fail "nome reservado"
+duplicate:
+    mov r12, r8
+    fail "variavel duplicada"
+full:
+    fail "limite de 256 variaveis"
+result:
+    call expression
+    line "mov rdi, rax"
+    line "jmp finish"
+    jmp period
+say:
+    call skip
+    cmp byte ptr [r12], 34
+    je string
+    call expression
+    line "call print_int"
+    jmp period
+string:
+    inc r12
+    mov r8, r12
+    line ".pushsection .rodata"
+    emit "1: .byte "
+1:  movzx eax, byte ptr [r12]
+    cmp al, 34
+    je 2f
+    cmp al, 32
+    jb bad_string
+    call number
+    mov al, ','
+    stosb
+    inc r12
+    jmp 1b
+2:  line "10"
+    line ".popsection"
+    line "lea rsi, [rip+1b]"
+    emit "mov edx, "
+    lea rax, [r12+1]
+    sub rax, r8
+    call number
+    line ""
+    line "call write_all"
+    inc r12
+    cmp byte ptr [r12-2], '.'
+    jne period
+    accept ".", stmt
+    jmp stmt
+bad_string:
+    fail "texto invalido ou sem aspas finais"
+
+# Labels are allocated before descending into nested blocks.
+.macro label prefix, offset, suffix
+    emit "\prefix"
+    mov rax, [rsp+\offset]
+    call number
+    line "\suffix"
+.endm
+test_expr:
+    call expression
+    need ","
+    line "test rax, rax"
+    ret
+condition:
+    inc r14
+    push r14
+    call test_expr
+    label "jz .Lelse", 0, ""
+    call block
+    label "jmp .Lend", 0, ""
+    label ".Lelse", 0, ":"
+    accept Otherwise, alternative
+    jmp close_block
+alternative:
+    need ","
+    call block
+    jmp close_block
+loop_begin:
+    inc r14
+    push r14
+    label ".Lwhile", 0, ":"
+    call test_expr
+    label "jz .Lend", 0, ""
+    call block
+    label "jmp .Lwhile", 0, ""
+close_block:
+    need End
+    label ".Lend", 0, ":"
+    pop rax
+    jmp period
+
+# Each expression leaves its value in RAX in the generated program.
+expression:
+    call sum
+    accept "==", equal
+    accept "!=", unequal
+    accept "<=", less_equal
+    accept ">=", greater_equal
+    accept "<", less
+    accept ">", greater
+    ret
+.macro compare name, op
+\name:
+    line "push rax"
+    call sum
+    line "pop rcx"
+    line "cmp rcx, rax"
+    line "\op al"
+    line "movzx eax, al"
+    ret
+.endm
+compare equal, sete
+compare unequal, setne
+compare less_equal, setle
+compare greater_equal, setge
+compare less, setl
+compare greater, setg
+
+sum:
+    call product
+more_sum:
+    accept "+", plus
+    accept "-", minus
+    ret
+plus:
+    line "push rax"
+    call product
+    line "pop rcx"
+    line "add rax, rcx"
+    jmp more_sum
+minus:
+    line "push rax"
+    call product
+    line "pop rcx"
+    line "sub rcx, rax"
+    line "mov rax, rcx"
+    jmp more_sum
+product:
+    call unary
+more_product:
+    accept "*", times
+    accept "/", divide
+    ret
+times:
+    line "push rax"
+    call unary
+    line "pop rcx"
+    line "imul rax, rcx"
+    jmp more_product
+divide:
+    line "push rax"
+    call unary
+    line "mov rcx, rax"
+    line "pop rax"
+    line "test rcx, rcx"
+    line "jz division_error"
+    line "cmp rcx, -1"
+    line "jne 1f"
+    line "neg rax"
+    line "jmp 2f"
+    line "1: cqo"
+    line "idiv rcx"
+    line "2:"
+    jmp more_product
+unary:
+    call enter_level
+    call atom
+    dec qword ptr [depth]
+    ret
+atom:
+    accept "-", negative
+    accept "(", paren
+    movzx eax, byte ptr [r12]
+    sub eax, '0'
+    cmp eax, 9
+    jbe integer
+    call variable
+    emit "mov rax, [rip+slots+"
+    lea rax, [rbx*8]
+    call number
+    line "]"
+    ret
+negative:
+    call unary
+    line "neg rax"
+    ret
+paren:
+    call expression
+    need ")"
+    ret
+integer:
+    xor eax, eax
+1:  movzx ecx, byte ptr [r12]
+    sub ecx, '0'
+    cmp ecx, 9
+    ja 2f
+    imul rax, rax, 10
+    jo overflow
+    add rax, rcx
+    jo overflow
+    inc r12
+    jmp 1b
+2:  push rax
+    emit "mov rax, "
+    pop rax
+    call number
+    line ""
+    ret
+overflow:
+    fail "literal fora de Int64"
+syntax:
+    fail "sintaxe invalida"
+error:
+    push rsi
+    lea rdi, [rip+out]
+    lea rsi, [rip+src]
+    mov eax, 1
+    mov ebx, 1
+1:  cmp rsi, r12
+    jae 3f
+    inc rbx
+    cmp byte ptr [rsi], 10
+    jne 2f
+    inc rax
+    mov ebx, 1
+2:  inc rsi
+    jmp 1b
+3:  push rax
+    emit "mailman:"
+    pop rax
+    call number
+    emit ":"
+    mov rax, rbx
+    call number
+    emit ": "
+    pop rsi
+    call copy
+    mov al, 10
+    stosb
+    mov rdx, rdi
+    lea rsi, [rip+out]
+    sub rdx, rsi
+    mov edi, 2
+    mov eax, 1
+    syscall
+    mov edi, 1
+    jmp finish
+
+.section .rodata
+runtime:
+    .incbin "bootstrap/x86_64/io.s"
+    .incbin "bootstrap/x86_64/runtime.s"
+    .byte 0
+.text
+.include "bootstrap/x86_64/io.s"
+.section .note.GNU-stack,"",@progbits

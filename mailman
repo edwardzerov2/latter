@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+case "${1-}" in
+    build|run|emit|check) ;;
+    *) echo "uso: mailman {build|run|emit|check} arquivo.ltr [saída para build]" >&2; exit 2 ;;
+esac
+[ "$#" = 2 ] || { [ "$#" = 3 ] && [ "$1" = build ]; } || exit 2
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+"$root/build/mailman" < "$2" > "$tmp/program.s"
+case "$1" in
+    check) exit 0 ;;
+    emit) cat "$tmp/program.s"; exit 0 ;;
+esac
+as --64 -o "$tmp/program.o" "$tmp/program.s"
+ld -o "$tmp/program" "$tmp/program.o"
+if [ "$1" = run ]; then
+    "$tmp/program"
+else
+    out=${3:-a.out}
+    if [ -e "$out" ] || [ -L "$out" ]; then
+        echo "destino já existe: $out" >&2
+        exit 1
+    fi
+    cp -nT -- "$tmp/program" "$out"
+fi
