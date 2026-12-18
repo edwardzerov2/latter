@@ -341,4 +341,28 @@ letter 'Say Ask(). Say Ask(0). Say Ask(0).'
 printf '65\n66\n-2\n' > "$t/want"
 cmp "$t/want" "$t/ready.out"
 n=$((n+1))
+ok 'Let i: Int = 0.
+    While i < 4,
+        i=i+1.
+        If i == 2, Continue. End.
+        Let j: Int=0.
+        While 1,
+            j=j+1.
+            If j == 1, Continue. Otherwise, Break. End.
+        End.
+        If i == 4, Break. End.
+        Say i*10+j.
+    End.' '12
+32'
+ok 'Define F(n: Int): Int,
+        While 1, If n==0, Break. End. n=n-1. Continue. End.
+        Return n.
+    End. Say F(5).' 0
+for src in 'Break.' 'Continue.' 'While 0, End. Break.' 'If 1, Continue. End.'; do
+    letter "$src"
+    bad '2:'
+done
+printf 'abc\r\nrest' | ./mailman run examples/reverse.ltr > "$t/result"
+test "$(cat "$t/result")" = cba
+n=$((n+1))
 echo "$n testes passaram"

@@ -2,20 +2,12 @@ Dear Main,
 
     Let bytes: Int[256].
     Let n: Int = 0.
-    Let reading: Int = 1.
-    While reading,
-        Let c: Int = Ask().
-        If c < 0,
-            reading = 0.
-        Otherwise,
-            If c == 10,
-                reading = 0.
-            Otherwise,
-                bytes[n] = c.
-                n = n + 1.
-                reading = n < 256.
-            End.
-        End.
+    While n < Len(bytes),
+        Keep c: Int = Ask().
+        If c < 0 Or c == 10, Break. End.
+        If c == 13, Continue. End.
+        bytes[n] = c.
+        n = n + 1.
     End.
     While n,
         n = n - 1.

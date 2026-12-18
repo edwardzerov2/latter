@@ -52,7 +52,7 @@ Dear Main,
     # 0 cursor, 1 símbolos, 2 bytes locais, 3 funções, 4 rótulos, 5 função atual.
     # Símbolos usam 4 palavras a partir de 8. Funções usam 12 a partir de 1040.
     Define Word(s: Int[], start: Int, size: Int): Int,
-        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNotFromMathimportSqrtMinMax".
+        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNotFromMathimportSqrtMinMaxBreakContinue".
         If Peek(s) < 0, Return 0. End.
         Let i: Int = 0.
         While i < size,
@@ -117,6 +117,7 @@ Dear Main,
         If Word(s,81,3), Return 1. End.
         If Word(s,84,4), Return 1. End.
         If Word(s,92,6), Return 1. End.
+        If Word(s,108,5) Or Word(s,113,8), Return 1. End.
         Return 0.
     End.
 
@@ -494,7 +495,15 @@ Dear Main,
         Return Need(s,'.').
     End.
 
-    Define Simple(s: Int[]): Int,
+    Define Simple(s: Int[],loopId: Int): Int,
+        Keep start: Int = s[0].
+        Keep exitLoop: Int = Word(s,108,5).
+        If exitLoop Or Word(s,113,8),
+            If Not loopId, s[6] = start. s[1033] = 8. Return 0. End.
+            If exitLoop, Put "jmp .B". Otherwise, Put "jmp .W". End.
+            Say loopId.
+            Return Need(s,'.').
+        End.
         If Word(s,8,3), Return Output(s,1). End.
         If Word(s,61,3), Return Output(s,0). End.
         If Word(s,35,3), Return Declaration(s,0). End.
@@ -512,7 +521,7 @@ Dear Main,
     End.
 
     # Resultado: 1 End, 2 Otherwise, 3 Sincerely, 0 erro.
-    Define Block(s: Int[],depth: Int): Int,
+    Define Block(s: Int[],depth: Int,loopId: Int): Int,
         If depth > 128, Return 0. End.
         Keep saved: Int = s[1].
         Keep localSize: Int = s[2].
@@ -533,7 +542,9 @@ Dear Main,
                 If Expression(s,-1,0) == 0, Return 0. End.
                 If Need(s,',') == 0, Return 0. End.
                 Say "test rax, rax". Put "jz .B". Say id.
-                Keep close: Int = Block(s,depth+1).
+                Let inner: Int = loopId.
+                If loop, inner = id. End.
+                Keep close: Int = Block(s,depth+1,inner).
                 If loop,
                     If close != 1, Return 0. End.
                     Put "jmp .W". Say id.
@@ -543,14 +554,14 @@ Dear Main,
                 If Label('B',id) == 0, Return 0. End.
                 If close == 2,
                     If Need(s,',') == 0, Return 0. End.
-                    If Block(s,depth+1) != 1, Return 0. End.
+                    If Block(s,depth+1,loopId) != 1, Return 0. End.
                 Otherwise,
                     If close != 1, Return 0. End.
                 End.
                 If Label('E',id) == 0, Return 0. End.
                 If Need(s,'.') == 0, Return 0. End.
             Otherwise,
-                If Simple(s) == 0, Return 0. End.
+                If Simple(s,loopId) == 0, Return 0. End.
             End.
         End.
         Return 0.
@@ -561,7 +572,7 @@ Dear Main,
         If Label('F',s[5]) == 0, Return 0. End.
         Say "push rbp". Say "mov rbp, rsp".
         Put "sub rsp, OFFSET .S". Say s[5].
-        Keep stop: Int = Block(s,0).
+        Keep stop: Int = Block(s,0,0).
         Put ".set .S".
         If Num(s[5]), Put ", ". Say s[1032]. End.
         If s[5],
@@ -695,6 +706,7 @@ Dear Main,
         If s[1033] == 5, Say "esperado Int, recebido String". Return 1. End.
         If s[1033] == 6, Say "funcao duplicada". Return 1. End.
         If s[1033] == 7, Say "funcao desconhecida em Math". Return 1. End.
+        If s[1033] == 8, Say "controle de laco fora de While". Return 1. End.
         If s[6], Say "variavel desconhecida". Otherwise, Say "sintaxe ou tipo invalido". End.
         Return 1.
     End.

@@ -131,7 +131,7 @@ Consulte a [gramática do compilador](docs/grammar.md) para regras léxicas, pre
 
 - `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada. A leitura busca até 4096 bytes por vez. Bytes já lidos ficam disponíveis para as próximas chamadas no mesmo processo, inclusive `Ask(0)`. Evite compartilhar a mesma entrada com outro leitor, pois o programa pode antecipar bytes que ainda não consumiu.
 - `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
-- `Put valor.` escreve os 8 bits inferiores sem quebra de linha. Para inverter até 256 bytes ASCII, execute `printf 'Latter' | ./mailman run examples/reverse.ltr`. O exemplo inverte bytes, o que pode separar caracteres UTF-8.
+- `Put valor.` escreve os 8 bits inferiores sem quebra de linha. Para inverter até 256 bytes ASCII, execute `printf 'Latter' | ./mailman run examples/reverse.ltr`. O exemplo usa `Break` para parar em LF e `Continue` para ignorar CR. Ele inverte bytes, o que pode separar caracteres UTF-8.
 
 ## Uma primeira carta
 
@@ -198,6 +198,7 @@ From Math, import Max.
 | `Let` e `Keep` | Declarar uma variável e uma constante |
 | `Define` e `Return` | Definir uma função e devolver um valor |
 | `If`, `Otherwise`, `While` e `End` | Controlar o fluxo e fechar blocos |
+| `Break` e `Continue` | Sair do laço mais próximo ou voltar à sua condição |
 | `Say` e `Ask` | Escrever e ler dados |
 | `From Math, import Sqrt.` | Importar uma função |
 

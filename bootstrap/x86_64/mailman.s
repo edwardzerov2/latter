@@ -7,6 +7,7 @@ src: .skip LIMIT+1
 out: .skip 16777216
 names: .skip 256*16
 depth: .skip 8
+active_loop: .skip 8
 .text
 .global _start
 
@@ -253,6 +254,8 @@ stmt:
     accept Let, declare
     accept If, condition
     accept While, loop_begin
+    accept Break, break_stmt
+    accept Continue, continue_stmt
     call variable
     cmp byte ptr [immutable+rbx], 0
     jne readonly_error
@@ -287,6 +290,8 @@ binding_name:
     accept If, reserved
     accept Otherwise, reserved
     accept While, reserved
+    accept Break, reserved
+    accept Continue, reserved
     accept End, reserved
     accept Int, reserved
     accept Len, reserved
@@ -444,14 +449,34 @@ alternative:
     need ","
     call block
     jmp close_block
+break_stmt:
+    emit "jmp .Lend"
+    jmp loop_jump
+continue_stmt:
+    emit "jmp .Lwhile"
+loop_jump:
+    mov rax, [active_loop]
+    test rax, rax
+    jz outside_loop
+    call number
+    line ""
+    jmp period
+outside_loop:
+    mov r12, rbp
+    fail "controle de laco fora de While"
 loop_begin:
+    push qword ptr [active_loop]
     inc r14
+    mov [active_loop], r14
     push r14
     label ".Lwhile", 0, ":"
     call test_expr
     label "jz .Lend", 0, ""
     call block
     label "jmp .Lwhile", 0, ""
+    pop rax
+    pop qword ptr [active_loop]
+    push rax
 close_block:
     need End
     label ".Lend", 0, ":"
