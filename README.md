@@ -58,7 +58,7 @@ Consulte a [gramática do compilador](docs/grammar.md) para regras léxicas, pre
 
 ## Arrays e entrada de dados
 
-`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada reserva até 64 KiB para dados locais. Cada inteiro ocupa oito bytes. Strings usam o tamanho em bytes mais uma quebra de linha interna, arredondado para múltiplo de oito. Arrays não são passados por valor.
+`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada reserva até 64 KiB para dados locais. Cada inteiro ocupa oito bytes. Strings usam o tamanho em bytes mais uma quebra de linha interna, arredondado para múltiplo de oito. O parâmetro `items: Int[]` recebe uma referência mutável ao array e seu comprimento. O chamador passa um nome de array declarado com `Let`. Escritas alteram o original e os índices continuam verificados. Veja [ordenação por inserção](examples/sort.ltr).
 
 - `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada.
 - `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
@@ -80,7 +80,7 @@ O primeiro teste de ponta a ponta consiste em compilar essa carta em Linux x86-6
 
 ## Funções e recursão
 
-Declare as funções logo após a saudação, antes das instruções de Main. Cada função recebe zero ou mais parâmetros `Int` por valor e devolve um `Int`. Os argumentos são avaliados da esquerda para a direita. Uma função que chega ao fim sem executar `Return` devolve zero.
+Declare as funções logo após a saudação, antes das instruções de Main. Cada função pode receber inteiros por valor e arrays de inteiros por referência. O retorno é um `Int`. Os argumentos são avaliados da esquerda para a direita. Uma função que chega ao fim sem executar `Return` devolve zero.
 
 O compilador conhece a assinatura antes de ler o corpo. Assim, uma função pode chamar a si mesma ou qualquer função anterior. Chamadas a funções declaradas depois, recursão mútua e definições aninhadas ainda não são aceitas. Há um limite de 256 funções e 256 parâmetros e variáveis visíveis por função, somados.
 

@@ -227,4 +227,34 @@ status=0
 ./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
 test "$status" = 3
 n=$((n+1))
+check examples/sort.ltr '-2
+1
+4
+4
+9'
+ok 'Define Fill(n: Int,a: Int[],v: Int): Int,
+        If n, a[n-1]=v. Return Fill(n-1,a,v+1). End.
+        Return Len(a).
+    End.
+    Let a: Int[4]. Say Fill(4,a,10). Say a[0]. Say a[3].' '4
+13
+10'
+ok 'Define Pair(a: Int[],x: Int,b: Int[],y: Int): Int,
+        a[0]=x. b[0]=y. Return Len(a)*100+Len(b)*10+a[0]+b[0].
+    End.
+    Let a: Int[2]. Let b: Int[3]. Say Pair(a,1,b,2). Say Pair(a,1,a,2).' '233
+224'
+ok 'Define Get(a: Int[]): Int, Return a[0]. End.
+    Define Call(a: Int[]): Int, Let b: Int[2]. b[0]=Get(a)+1. Return Get(b). End.
+    Let a: Int[1]. a[0]=41. Say Call(a).' 42
+for src in 'Let x: Int=1. Say F(x).' 'Let x: String="y". Say F(x).' \
+    'Keep x: Int[3]. Say F(x).' 'Let x: Int[3]. Say F(x[0]).'; do
+    letter "Define F(a: Int[]): Int, Return Len(a). End. $src"
+    bad '2:'
+done
+letter 'Define F(a: Int[]): Int, Return a[Len(a)]. End. Let x: Int[3]. Say F(x).'
+status=0
+./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
+test "$status" = 3
+n=$((n+1))
 echo "$n testes passaram"

@@ -50,6 +50,17 @@ element:
     call expression
     pop rbx
     need "]"
+    cmp qword ptr [lengths+rbx*8], -1
+    jne fixed_element
+    emit "cmp rax, "
+    call view_length
+    line "jae bounds_error"
+    emit "mov rcx, "
+    call slot
+    line ""
+    line "lea rax, [rcx+rax*8]"
+    ret
+fixed_element:
     emit "cmp rax, "
     mov rax, [lengths+rbx*8]
     call number

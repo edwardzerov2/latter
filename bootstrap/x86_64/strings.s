@@ -69,10 +69,14 @@ length_of:
     need ")"
     mov rax, [lengths+rbx*8]
     test rax, rax
+    js dynamic_length
     jnz emit_int
     cmp byte ptr [is_text+rbx], 0
     jne emit_int
     fail "Len espera um array ou uma String"
+dynamic_length:
+    emit "mov rax, "
+    jmp view_length
 readonly_error:
     mov r12, r8
     fail "atribuicao a constante"

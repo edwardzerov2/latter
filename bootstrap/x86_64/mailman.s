@@ -632,6 +632,7 @@ error:
     mov edi, 1
     jmp finish
 
+.include "bootstrap/x86_64/references.s"
 .include "bootstrap/x86_64/functions.s"
 .include "bootstrap/x86_64/arrays.s"
 .include "bootstrap/x86_64/strings.s"

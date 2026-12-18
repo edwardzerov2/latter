@@ -6,7 +6,7 @@ Esta referência descreve o que o compilador em Assembly aceita. Na EBNF abaixo,
 letter     = "Dear" "Main" "," { function } block "Sincerely" "," id "." ;
 function   = "Define" name "(" [ parameter { "," parameter } ] ")"
              ":" "Int" "," block "End" "." ;
-parameter  = name ":" "Int" ;
+parameter  = name ":" "Int" [ "[" "]" ] ;
 block      = { statement } ;
 statement  = declaration | assignment | say | put | return | branch | loop ;
 declaration = ("Let" | "Keep") name ":" (
@@ -42,7 +42,7 @@ Variáveis e funções têm tabelas separadas. `f(...)` busca uma função. Um n
 
 Expressões produzem inteiros. A alternativa `name` em `say` permite também imprimir uma String inteira. Arrays e strings exigem índice em expressões aritméticas. `Len` requer o nome de uma dessas coleções. O tamanho de um array é literal positivo. `Keep` impede atribuição posterior ao nome ou aos seus elementos. A expressão inicial de uma constante pode depender de entrada em execução.
 
-Operações de mesma precedência agrupam à esquerda, salvo a negação unária. Argumentos são avaliados da esquerda para a direita. Comparações retornam 0 ou 1. Zero é falso. A saída normal de uma função sem retorno explícito vale 0. `Return` em Main termina o processo e o shell observa os oito bits baixos.
+Operações de mesma precedência agrupam à esquerda, salvo a negação unária. Um parâmetro `Int[]` exige um nome de array mutável sem índice. O mesmo array pode aparecer mais de uma vez na chamada. As referências valem apenas durante a chamada e não podem ser retornadas. Argumentos são avaliados da esquerda para a direita. Comparações retornam 0 ou 1. Zero é falso. A saída normal de uma função sem retorno explícito vale 0. `Return` em Main termina o processo e o shell observa os oito bits baixos.
 
 ## Casos de referência
 

@@ -46,8 +46,9 @@ slot:
     cmp rbx, rdx
     jae local_slot
     emit "[rbp+"
-    sub rdx, rbx
-    lea rax, [rdx*8+8]
+    mov rdx, [words+rcx*8-8]
+    sub rdx, [position+rbx*8]
+    lea rax, [rdx*8+16]
     jmp slot_end
 local_slot:
     emit "[rbp-"
@@ -88,6 +89,7 @@ parameter:
     inc r15
     need ":"
     need Int
+    call record_parameter
     accept ",", parameter
     need ")"
 signature:
@@ -120,7 +122,17 @@ invoke:
     push 0
     accept ")", arguments_done
 argument:
-    call expression
+    mov rax, [rsp+8]
+    mov rcx, [rsp]
+    cmp rcx, [arity+rax*8]
+    jae wrong_count
+    shl rax, 8
+    cmp byte ptr [array_args+rax+rcx], 0
+    je 1f
+    call pass_view
+    jmp 2f
+1:  call expression
+2:
     line "push rax"
     inc qword ptr [rsp]
     accept ",", argument
@@ -138,7 +150,7 @@ arguments_done:
     cmp qword ptr [arity+rbx*8], 0
     je 1f
     emit "add rsp, "
-    mov rax, [arity+rbx*8]
+    mov rax, [words+rbx*8]
     shl rax, 3
     call number
     line ""
@@ -151,6 +163,8 @@ too_many_functions:
 unknown_function:
     mov r12, r8
     fail "funcao desconhecida"
+wrong_count:
+    mov r8, [rsp+16]
 wrong_arity:
     mov r12, r8
     fail "quantidade incorreta de argumentos"
