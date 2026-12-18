@@ -5,15 +5,9 @@ Dear Main,
         While i < Len(items),
             Keep value: Int = items[i].
             Let j: Int = i.
-            Let moving: Int = j.
-            While moving,
-                If items[j-1] > value,
-                    items[j] = items[j-1].
-                    j = j - 1.
-                    moving = j.
-                Otherwise,
-                    moving = 0.
-                End.
+            While j > 0 And items[j-1] > value,
+                items[j] = items[j-1].
+                j = j - 1.
             End.
             items[j] = value.
             i = i + 1.

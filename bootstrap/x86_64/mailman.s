@@ -286,6 +286,9 @@ binding_name:
     accept Len, reserved
     accept String, reserved
     accept Keep, reserved
+    accept And, reserved
+    accept Or, reserved
+    accept Not, reserved
     jmp identifier
 new_name:
     call binding_name
@@ -447,6 +450,43 @@ close_block:
 
 # Each expression leaves its value in RAX in the generated program.
 expression:
+    call conjunction
+or_next:
+    accept Or, or_right
+    ret
+or_right:
+    inc r14
+    push r14
+    line "test rax, rax"
+    label "jnz .Lbool", 0, ""
+    call conjunction
+    call normalize
+    pop rax
+    jmp or_next
+
+conjunction:
+    call comparison
+and_next:
+    accept And, and_right
+    ret
+and_right:
+    inc r14
+    push r14
+    line "test rax, rax"
+    label "jz .Lbool", 0, ""
+    call comparison
+    call normalize
+    pop rax
+    jmp and_next
+
+normalize:
+    label ".Lbool", 8, ":"
+    line "test rax, rax"
+    line "setne al"
+    line "movzx eax, al"
+    ret
+
+comparison:
     call sum
     accept "==", equal
     accept "!=", unequal
@@ -535,6 +575,7 @@ unary:
     dec qword ptr [depth]
     ret
 atom:
+    accept Not, logical_not
     accept Len, length_of
     accept Ask, ask_byte
     accept "-", negative
@@ -555,6 +596,12 @@ atom:
     emit "mov rax, "
     call slot
     line ""
+    ret
+logical_not:
+    call unary
+    line "test rax, rax"
+    line "sete al"
+    line "movzx eax, al"
     ret
 negative:
     call unary

@@ -2,10 +2,7 @@ Dear Main,
 
     # O índice 0 guarda o cursor. Os bytes da fonte terminam com a sentinela -1.
     Define Space(c: Int): Int,
-        If c == 32, Return 1. End.
-        If c == 9, Return 1. End.
-        If c == 10, Return 1. End.
-        Return c == 13.
+        Return c == 32 Or c == 9 Or c == 10 Or c == 13.
     End.
 
     Define Peek(src: Int[]): Int,
@@ -33,27 +30,22 @@ Dear Main,
     End.
 
     Define Digit(c: Int): Int,
-        If c < '0', Return 0. End.
-        Return c <= '9'.
+        Return c >= '0' And c <= '9'.
     End.
 
     Define Initial(c: Int): Int,
-        If c == '_', Return 1. End.
-        If c < 'A', Return 0. End.
-        If c <= 'Z', Return 1. End.
-        If c < 'a', Return 0. End.
-        Return c <= 'z'.
+        Return c == '_' Or (c >= 'A' And c <= 'Z') Or (c >= 'a' And c <= 'z').
     End.
 
     Define Part(c: Int): Int,
-        Return Initial(c) + Digit(c).
+        Return Initial(c) Or Digit(c).
     End.
 
     # Os primeiros 4096 inteiros são metadados. A fonte começa em 4096.
     # 0 cursor, 1 símbolos, 2 bytes locais, 3 funções, 4 rótulos, 5 função atual.
     # Símbolos usam 4 palavras a partir de 8. Funções usam 12 a partir de 1040.
     Define Word(s: Int[], start: Int, size: Int): Int,
-        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenString".
+        Keep words: String = "DearMainSayReturnSincerelyDefineIntLetKeepIfOtherwiseEndWhilePutAskLenStringAndOrNot".
         If Peek(s) < 0, Return 0. End.
         Let i: Int = 0.
         While i < size,
@@ -78,7 +70,7 @@ Dear Main,
             a = a+1.
             b = b+1.
         End.
-        Return Part(s[b]) == 0.
+        Return Not Part(s[b]).
     End.
 
     Define Find(s: Int[], name: Int, base: Int, stride: Int, count: Int): Int,
@@ -113,6 +105,9 @@ Dear Main,
         If Word(s,64,3), Return 1. End.
         If Word(s,67,3), Return 1. End.
         If Word(s,70,6), Return 1. End.
+        If Word(s,76,3), Return 1. End.
+        If Word(s,79,2), Return 1. End.
+        If Word(s,81,3), Return 1. End.
         Return 0.
     End.
 
@@ -204,17 +199,55 @@ Dear Main,
         Return 1.
     End.
 
+    Define Num(n: Int): Int,
+        If n >= 10,
+            If Num(n/10) == 0, Return 0. End.
+        End.
+        Put '0'+n%10.
+        Return 1.
+    End.
+
+    Define Label(kind: Int,n: Int): Int,
+        Put '.'. Put kind.
+        If Num(n), Say ":". End.
+        Return 1.
+    End.
+
     Define Expression(s: Int[], minimum: Int, depth: Int): Int,
         If depth > 128, Return 0. End.
+        If minimum <= 0,
+            If Expression(s,minimum+1,depth+1) == 0, Return 0. End.
+            Let start: Int = 76.
+            Let length: Int = 3.
+            If minimum < 0, start = 79. length = 2. End.
+            While Word(s,start,length),
+                s[4] = s[4]+1.
+                Keep id: Int = s[4].
+                Say "test rax, rax".
+                If minimum < 0, Put "jnz .L". Otherwise, Put "jz .L". End.
+                Say id.
+                If Expression(s,minimum+1,depth+1) == 0, Return 0. End.
+                If Label('L',id) == 0, Return 0. End.
+                Say "test rax, rax". Say "setne al". Say "movzx eax, al".
+            End.
+            Return 1.
+        End.
         Let found: Int = 0.
-        If Take(s,'-'),
+        If Word(s,81,3),
             If Expression(s,4,depth+1) == 0, Return 0. End.
-            Say "neg rax".
+            Say "test rax, rax". Say "sete al". Say "movzx eax, al".
             found = 1.
         End.
         If found == 0,
+            If Take(s,'-'),
+                If Expression(s,4,depth+1) == 0, Return 0. End.
+                Say "neg rax".
+                found = 1.
+            End.
+        End.
+        If found == 0,
             If Take(s,'('),
-                If Expression(s,1,depth+1) == 0, Return 0. End.
+                If Expression(s,-1,depth+1) == 0, Return 0. End.
                 If Take(s,')') == 0, Return 0. End.
                 found = 1.
             End.
@@ -244,7 +277,7 @@ Dear Main,
                 If Take(s,')'),
                     Say "mov rax, -1".
                 Otherwise,
-                    If Expression(s,1,depth+1) == 0, Return 0. End.
+                    If Expression(s,-1,depth+1) == 0, Return 0. End.
                     If Take(s,')') == 0, Return 0. End.
                 End.
                 Say "call read_byte".
@@ -280,7 +313,7 @@ Dear Main,
                         If s[ref+3], Return 0. End.
                         If Address(s,ref), Say "push rcx". End.
                     Otherwise,
-                        If Expression(s,1,depth+1) == 0, Return 0. End.
+                        If Expression(s,-1,depth+1) == 0, Return 0. End.
                         Say "push rax".
                     End.
                     n = n+1.
@@ -293,7 +326,7 @@ Dear Main,
                 If slot == 0, s[6] = name. Return 0. End.
                 If s[slot+2],
                     If Take(s,'[') == 0, Return 0. End.
-                    If Expression(s,1,depth+1) == 0, Return 0. End.
+                    If Expression(s,-1,depth+1) == 0, Return 0. End.
                     If Take(s,']') == 0, Return 0. End.
                     If Element(s,slot) == 0, Return 0. End.
                 Otherwise,
@@ -329,20 +362,6 @@ Dear Main,
         End.
         Return 1.
     End.
-    Define Num(n: Int): Int,
-        If n >= 10,
-            If Num(n/10) == 0, Return 0. End.
-        End.
-        Put '0'+n%10.
-        Return 1.
-    End.
-
-    Define Label(kind: Int,n: Int): Int,
-        Put '.'. Put kind.
-        If Num(n), Say ":". End.
-        Return 1.
-    End.
-
     # Emite bytes decimais, incluindo uma quebra de linha privada no final.
     Define Literal(s: Int[]): Int,
         If Take(s,34) == 0, Return -1. End.
@@ -384,7 +403,7 @@ Dear Main,
             End.
             s[0] = start.
         End.
-        If Expression(s,1,0) == 0, Return 0. End.
+        If Expression(s,-1,0) == 0, Return 0. End.
         If newline, Say "call print_int". Otherwise, Say "call put_byte". End.
         Return Take(s,'.').
     End.
@@ -413,7 +432,7 @@ Dear Main,
                 s[slot+2] = 1.
             Otherwise,
                 If Take(s,'=') == 0, Return 0. End.
-                If Expression(s,1,0) == 0, Return 0. End.
+                If Expression(s,-1,0) == 0, Return 0. End.
             End.
         End.
         s[2] = s[2]+space.
@@ -445,7 +464,7 @@ Dear Main,
         If s[slot+3], Return 0. End.
         If s[slot+2],
             If Take(s,'[') == 0, Return 0. End.
-            If Expression(s,1,0) == 0, Return 0. End.
+            If Expression(s,-1,0) == 0, Return 0. End.
             If Take(s,']') == 0, Return 0. End.
             If Element(s,slot) == 0, Return 0. End.
         Otherwise,
@@ -453,7 +472,7 @@ Dear Main,
         End.
         Say "push rcx".
         If Take(s,'=') == 0, Return 0. End.
-        If Expression(s,1,0) == 0, Return 0. End.
+        If Expression(s,-1,0) == 0, Return 0. End.
         Say "pop rcx".
         If s[slot+2] == 2,
             Say "mov [rcx], al".
@@ -469,7 +488,7 @@ Dear Main,
         If Word(s,35,3), Return Declaration(s,0). End.
         If Word(s,38,4), Return Declaration(s,1). End.
         If Word(s,11,6),
-            If Expression(s,1,0) == 0, Return 0. End.
+            If Expression(s,-1,0) == 0, Return 0. End.
             If s[5],
                 Say "leave". Say "ret".
             Otherwise,
@@ -499,7 +518,7 @@ Dear Main,
                 If loop,
                     If Label('W',id) == 0, Return 0. End.
                 End.
-                If Expression(s,1,0) == 0, Return 0. End.
+                If Expression(s,-1,0) == 0, Return 0. End.
                 If Take(s,',') == 0, Return 0. End.
                 Say "test rax, rax". Put "jz .B". Say id.
                 Keep close: Int = Block(s,depth+1).

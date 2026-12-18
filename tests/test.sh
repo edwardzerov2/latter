@@ -257,4 +257,28 @@ status=0
 ./mailman run "$t/main.ltr" 2> "$t/error" || status=$?
 test "$status" = 3
 n=$((n+1))
+ok 'Say 0 And 1/0. Say 42 Or 1/0. Say 0 Or -5. Say -7 And 4.' '0
+1
+1
+1'
+ok 'Say 1 Or 0 And 0. Say (1 Or 0) And 0. Say Not 4+2. Say Not (4+2).
+    Say 1 < 2 And 3 < 4. Say Not Not -1.' '1
+0
+2
+0
+1
+1'
+ok 'Define Trace(x: Int): Int, Say x. Return x. End.
+    Say Trace(7) Or Trace(9). Say Trace(0) And Trace(8). Say 2 And Trace(3).' '7
+1
+0
+0
+3
+1'
+ok 'Let a: Int[2]. Let i: Int=0. While i < Len(a) And a[i] == 0, i=i+1. End. Say i.' 2
+ok 'Let Oracle: Int=4. Let Nothing: Int=5. Say Oracle+Nothing.' 9
+for src in 'Let And: Int=3.' 'Say 1 Or .' 'Say Not .' 'Say 0 And missing.'; do
+    letter "$src"
+    bad '2:'
+done
 echo "$n testes passaram"

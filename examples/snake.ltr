@@ -60,16 +60,11 @@ Dear Main,
         Put '*'. Put ' '. Say size - 3.
 
         Let key: Int = Ask(180).
-        If key == -1, Return 0. End.
-        If key == 'q', Return 0. End.
-        If key == 'Q', Return 0. End.
-        If key >= 'A',
-            If key <= 'Z', key = key + 32. End.
-        End.
+        If key == -1 Or key == 'q' Or key == 'Q', Return 0. End.
+        If key >= 'A' And key <= 'Z', key = key + 32. End.
         step = Turn(key, step).
         Let head: Int = Advance(body[0], step).
-        If head < 0, state = 0. End.
-        If head >= 200, state = 0. End.
+        If head < 0 Or head >= Len(board), state = 0. End.
 
         If state,
             # A cauda libera a posição no mesmo turno, salvo ao comer.

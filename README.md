@@ -64,6 +64,7 @@ O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separad
 - `Say` imprime uma expressão inteira ou um texto literal com quebra de linha. Não há escapes. Se o texto acaba em ponto, o terminador externo é opcional.
 - `Let x: Int = 1.`, atribuição, escopo de bloco sem sombreamento, `If`, `Otherwise`, `While`, `End` e `Return`. Zero é falso. Sem retorno explícito, o processo termina com zero.
 - Parênteses, menos unário, multiplicação, divisão e resto (`%` com o sinal do dividendo), soma e subtração, depois uma comparação opcional (`== != < <= > >=`). Comparações produzem 0 ou 1.
+- `Not`, `And` e `Or` produzem 0 ou 1. O curto-circuito de `And` permite escrever `While j > 0 And items[j-1] > value,` sem acessar a posição -1. Veja [sort.ltr](examples/sort.ltr).
 - Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
 - Na geração 0, limites de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
 
