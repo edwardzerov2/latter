@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if ! [ -t 0 ] || ! [ -t 1 ]; then
+    echo 'Abra um terminal interativo para jogar.' >&2
+    exit 1
+fi
+make -s
+saved=$(stty -g)
+restore() {
+    stty "$saved"
+    printf '\033[?25h\033[?1049l'
+}
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+stty -icanon -echo min 1 time 0
+printf '\033[?1049h\033[?25l\033[2J'
+./mailman run examples/snake.ltr

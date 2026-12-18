@@ -162,4 +162,33 @@ mkfifo "$t/pipe"
 "$t/timer" <>"$t/pipe" > "$t/out"
 test "$(cat "$t/out")" = -2
 n=$((n+1))
+ok "Say 'A'. Say '#'. # teste
+    Say 25 % 6 * 3. Say -25 % 6. Say 5 % -1. Say 2 % (7 % 4)." '65
+35
+3
+-1
+0
+2'
+for src in "Say 'ab'." "Say ''." "Say 'é'."; do
+    letter "$src"
+    bad '2:'
+done
+./mailman build examples/snake.ltr "$t/snake"
+printf 'dddq' | "$t/snake" > "$t/game"
+grep -Fq '|     ooo@           |' "$t/game"
+test "$(tail -1 "$t/game")" = '* 1'
+n=$((n+1))
+printf 'aq' | "$t/snake" > "$t/game"
+grep -Fq '|    oo@ *           |' "$t/game"
+n=$((n+1))
+printf 'wwwwww' | "$t/snake" > "$t/game"
+grep -Fq 'Fim de jogo.' "$t/game"
+n=$((n+1))
+printf 'ddddddddddddddd' | "$t/snake" > "$t/game"
+grep -Fq 'Fim de jogo.' "$t/game"
+n=$((n+1))
+printf 'dddddwwasd' | "$t/snake" > "$t/game"
+grep -Fq 'Fim de jogo.' "$t/game"
+test "$(tail -2 "$t/game" | head -1)" = 2
+n=$((n+1))
 echo "$n testes passaram"

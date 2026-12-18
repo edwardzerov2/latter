@@ -1,0 +1,113 @@
+Dear Main,
+
+    # Cada célula é y * 20 + x. O passo é o deslocamento em uma jogada.
+    Define Turn(key: Int, step: Int): Int,
+        Let next: Int = step.
+        If key == 'w', next = -20. End.
+        If key == 's', next = 20. End.
+        If key == 'a', next = -1. End.
+        If key == 'd', next = 1. End.
+        If next == -step, Return step. End.
+        Return next.
+    End.
+
+    Define Advance(pos: Int, step: Int): Int,
+        If step == 1,
+            If pos % 20 == 19, Return -1. End.
+        End.
+        If step == -1,
+            If pos % 20 == 0, Return -1. End.
+        End.
+        Return pos + step.
+    End.
+
+    Let body: Int[200].
+    Let size: Int = 3.
+    body[0] = 105.
+    body[1] = 104.
+    body[2] = 103.
+    Let step: Int = 1.
+    Let food: Int = 108.
+    Let seed: Int = 73.
+    Let state: Int = 1.
+
+    While state == 1,
+        Let board: Int[200].
+        Let i: Int = 0.
+        While i < size,
+            board[body[i]] = 'o'.
+            i = i + 1.
+        End.
+        board[body[0]] = '@'.
+        board[food] = '*'.
+
+        # Volta ao início da tela sem limpar o quadro inteiro.
+        Put 27. Put '['. Put 'H'.
+        Say "+--------------------+".
+        i = 0.
+        While i < 200,
+            If i % 20 == 0, Put '|'. End.
+            If board[i],
+                Put board[i].
+            Otherwise,
+                Put ' '.
+            End.
+            If i % 20 == 19, Put '|'. Put 10. End.
+            i = i + 1.
+        End.
+        Say "+--------------------+".
+        Say "WASD  move    Q  sai".
+        Put '*'. Put ' '. Say size - 3.
+
+        Let key: Int = Ask(180).
+        If key == -1, Return 0. End.
+        If key == 'q', Return 0. End.
+        If key == 'Q', Return 0. End.
+        If key >= 'A',
+            If key <= 'Z', key = key + 32. End.
+        End.
+        step = Turn(key, step).
+        Let head: Int = Advance(body[0], step).
+        If head < 0, state = 0. End.
+        If head >= 200, state = 0. End.
+
+        If state,
+            # A cauda libera a posição no mesmo turno, salvo ao comer.
+            If head != food, board[body[size-1]] = 0. End.
+            If board[head] == 'o', state = 0. End.
+        End.
+        If state,
+            Let ate: Int = head == food.
+            size = size + ate.
+            i = size - 1.
+            While i > 0,
+                body[i] = body[i-1].
+                i = i - 1.
+            End.
+            body[0] = head.
+            If size == 200,
+                state = 2.
+            Otherwise,
+                If ate,
+                    seed = (seed * 25173 + 13849) % 65536.
+                    food = seed % 200.
+                    While board[food],
+                        food = (food + 1) % 200.
+                    End.
+                End.
+            End.
+        End.
+    End.
+
+    If state == 2,
+        Say "Tabuleiro completo!".
+    Otherwise,
+        Say "Fim de jogo."
+    End.
+    Say size - 3.
+    Say "Tecla para voltar".
+    Let ignored: Int = Ask().
+    Return 0.
+
+Sincerely,
+    Developer.

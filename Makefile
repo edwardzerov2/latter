@@ -11,3 +11,10 @@ test: all
 
 clean:
 	rm -rf build
+
+.PHONY: snake test-snake
+snake: all
+	./examples/play-snake
+
+test-snake: all
+	python3 tests/snake.py

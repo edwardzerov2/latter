@@ -6,6 +6,12 @@ Latter é uma proposta de linguagem de programação em que cada módulo tem a f
 
 **Estado:** primeiro compilador experimental para Linux x86-64. O esboço original usava o nome Letter.
 
+## Snake monocromático
+
+Execute `make snake` em um terminal Linux com suporte a ANSI (mínimo recomendado de 24 colunas por 18 linhas). Use **W A S D** para mover e **Q** para sair. A cabeça é `@`, o corpo é `o` e a fruta é `*`. Cada tecla avança um turno. Sem entrada, a cobra anda a cada 180 ms. A partida termina ao bater na parede, atingir o próprio corpo ou ocupar as 200 células.
+
+A lógica, a leitura de teclas e o desenho estão em [examples/snake.ltr](examples/snake.ltr). O lançador em shell configura o terminal e restaura suas opções ao sair. O gerador de frutas usa uma semente fixa para permitir partidas reproduzíveis. O teste opcional `make test-snake` usa Python 3 para dirigir a cobra por todas as células até obter 197 pontos.
+
 ## Como testar
 
 Requisitos: GNU Make, GNU binutils (`as` e `ld`), shell POSIX, GNU coreutils e diff. O compilador e o código de execução são escritos em Assembly x86-64 com sintaxe Intel. O script `mailman` coordena o compilador, o montador e o linker.
@@ -26,11 +32,13 @@ O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separad
 - Entrada `Dear Main,` e encerramento `Sincerely, Nome.`. A assinatura aceita um identificador ASCII e não altera o executável.
 - `Say` imprime uma expressão inteira ou um texto literal com quebra de linha. Não há escapes. Se o texto acaba em ponto, o terminador externo é opcional.
 - `Let x: Int = 1.`, atribuição, escopo de bloco sem sombreamento, `If`, `Otherwise`, `While`, `End` e `Return`. Zero é falso. Sem retorno explícito, o processo termina com zero.
-- Parênteses, menos unário, multiplicação e divisão, soma e subtração, depois uma comparação opcional (`== != < <= > >=`). Comparações produzem 0 ou 1.
+- Parênteses, menos unário, multiplicação, divisão e resto (`%` com o sinal do dividendo), soma e subtração, depois uma comparação opcional (`== != < <= > >=`). Comparações produzem 0 ou 1.
 - Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
 - Limites iniciais de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
 
 O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
+
+Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say`.
 
 ## Arrays e entrada de dados
 
@@ -123,7 +131,7 @@ Para a memória do compilador, avaliar buffers de leitura, uma tabela de símbol
 - [x] Implementar aritmética inteira, variáveis, condicionais e laços.
 - [x] Implementar funções de inteiros e recursão direta.
 - [x] Adicionar arrays, entrada com tempo de espera e saída de terminal.
-- [ ] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
+- [x] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
 - [ ] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
 - [ ] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
 

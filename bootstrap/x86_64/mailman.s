@@ -115,6 +115,8 @@ number:
 
 skip:
     mov al, [r12]
+    cmp al, '#'
+    je comment
     cmp al, 32
     je 1f
     cmp al, 9
@@ -126,6 +128,14 @@ skip:
 1:  inc r12
     jmp skip
 2:  ret
+
+comment:
+    inc r12
+    cmp r12, r13
+    jae skip
+    cmp byte ptr [r12], 10
+    jne comment
+    jmp skip
 
 # CF if AL is an identifier character.
 word_char:
@@ -457,6 +467,7 @@ product:
 more_product:
     accept "*", times
     accept "/", divide
+    accept "%", remainder
     ret
 times:
     line "push rax"
@@ -464,7 +475,12 @@ times:
     line "pop rcx"
     line "imul rax, rcx"
     jmp more_product
+remainder:
+    push 1
+    jmp divmod
 divide:
+    push 0
+divmod:
     line "push rax"
     call unary
     line "mov rcx, rax"
@@ -474,10 +490,15 @@ divide:
     line "cmp rcx, -1"
     line "jne 1f"
     line "neg rax"
+    line "xor edx, edx"
     line "jmp 2f"
     line "1: cqo"
     line "idiv rcx"
     line "2:"
+    pop rax
+    test rax, rax
+    jz more_product
+    line "mov rax, rdx"
     jmp more_product
 unary:
     call enter_level
@@ -488,6 +509,8 @@ atom:
     accept Ask, ask_byte
     accept "-", negative
     accept "(", paren
+    cmp byte ptr [r12], 39
+    je character
     movzx eax, byte ptr [r12]
     sub eax, '0'
     cmp eax, 9
@@ -522,8 +545,21 @@ decimal:
     inc r12
     jmp 1b
 2:  ret
+character:
+    movzx eax, byte ptr [r12+1]
+    cmp eax, 32
+    jb invalid_character
+    cmp eax, 126
+    ja invalid_character
+    cmp byte ptr [r12+2], 39
+    jne invalid_character
+    add r12, 3
+    jmp emit_int
+invalid_character:
+    fail "esperado um caractere ASCII"
 integer:
     call decimal
+emit_int:
     push rax
     emit "mov rax, "
     pop rax
