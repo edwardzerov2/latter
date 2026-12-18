@@ -100,6 +100,9 @@ get_element:
     ret
 
 put_byte:
+    call skip
+    cmp byte ptr [r12], 34
+    je put_literal
     call expression
     line "call put_byte"
     jmp period

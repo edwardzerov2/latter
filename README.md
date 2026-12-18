@@ -6,6 +6,22 @@ Latter é uma proposta de linguagem de programação em que cada módulo tem a f
 
 **Estado:** primeiro compilador experimental para Linux x86-64. O esboço original usava o nome Letter.
 
+## Primeiro compilador escrito em Latter
+
+`make stage1` usa o compilador em Assembly para construir [compiler/mailman.ltr](compiler/mailman.ltr). Esse segundo compilador já traduz cartas pequenas com `Say` de texto e inteiros, `Return`, parênteses, negação, soma, subtração e multiplicação. Ele não consegue compilar a si mesmo ainda.
+
+Execute a partir da raiz do repositório. O Assembly gerado inclui o suporte de saída e aritmética de `bootstrap/x86_64/`.
+
+```sh
+make stage1 &&
+build/stage1 < examples/hello.ltr > build/hello.s &&
+as --64 -o build/hello.o build/hello.s &&
+ld -o build/hello build/hello.o &&
+build/hello
+```
+
+O protótipo aceita até 8098 bytes de entrada e limita a profundidade de expressões a 128. Código de saída 1 indica sintaxe inválida ou recurso fora do subconjunto. Código 2 indica fonte grande demais. Descarte a saída parcial se houver erro. Use `make test-stage1` com Python 3 para comparar os executáveis gerados pelos dois compiladores.
+
 ## Snake monocromático
 
 Execute `make snake` em um terminal Linux com suporte a ANSI (mínimo recomendado de 24 colunas por 18 linhas). Use **W A S D** para mover e **Q** para sair. A cabeça é `@`, o corpo é `o` e a fruta é `*`. Cada tecla avança um turno. Sem entrada, a cobra anda a cada 180 ms. A partida termina ao bater na parede, atingir o próprio corpo ou ocupar as 200 células.
@@ -38,7 +54,7 @@ O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separad
 
 O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. Outros tipos, imports e os demais recursos descritos na proposta ainda estão em aberto.
 
-Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say`.
+Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say` ou `Put`. O segundo escreve um literal sem acrescentar quebra de linha.
 
 ## Texto e constantes
 

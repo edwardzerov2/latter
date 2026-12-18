@@ -14,7 +14,7 @@ declaration = ("Let" | "Keep") name ":" (
              | "String" "=" text ) "." ;
 assignment = name [ "[" expr "]" ] "=" expr "." ;
 say        = "Say" ( text | expr | name ) "." ;
-put        = "Put" expr "." ;
+put        = "Put" ( expr | text ) "." ;
 return     = "Return" expr "." ;
 branch     = "If" expr "," block [ "Otherwise" "," block ] "End" "." ;
 loop       = "While" expr "," block "End" "." ;
@@ -34,7 +34,7 @@ number     = digit { digit } ;
 - `name` é um `id` exceto Dear, Sincerely, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, End, Int, Len e String. A assinatura aceita qualquer `id`.
 - `character` usa aspas simples em torno de um byte entre 32 e 126. `text` usa aspas duplas em torno de zero ou mais bytes a partir de 32, exceto aspas duplas. Não há escapes. Nem o compilador nem o programa gerado validam UTF-8.
 - Espaço, tabulação, CR e LF separam tokens. Fora de literais, `#` inicia um comentário até LF ou fim de arquivo.
-- Exceção ao terminador de `say` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.
+- Exceção ao terminador de `say` e `put` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.
 
 ## Resolução e execução
 

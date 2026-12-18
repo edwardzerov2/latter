@@ -383,10 +383,16 @@ literal_bytes:
     line ".popsection"
     line "lea rsi, [rip+1b]"
     ret
+put_literal:
+    call literal_bytes
+    emit "mov edx, "
+    mov rax, r12
+    jmp write_literal
 string:
     call literal_bytes
     emit "mov edx, "
     lea rax, [r12+1]
+write_literal:
     sub rax, r8
     call number
     line ""

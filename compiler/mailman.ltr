@@ -1,0 +1,188 @@
+Dear Main,
+
+    # O índice 0 guarda o cursor. Os bytes começam em 1 e terminam em -1.
+    Define Space(c: Int): Int,
+        If c == 32, Return 1. End.
+        If c == 9, Return 1. End.
+        If c == 10, Return 1. End.
+        Return c == 13.
+    End.
+
+    Define Peek(src: Int[]): Int,
+        Let i: Int = src[0].
+        Let scanning: Int = 1.
+        While scanning,
+            While Space(src[i]), i = i + 1. End.
+            If src[i] == '#',
+                While src[i] != 10,
+                    If src[i] == -1, Return -1. End.
+                    i = i + 1.
+                End.
+            Otherwise,
+                scanning = 0.
+            End.
+        End.
+        src[0] = i.
+        Return src[i].
+    End.
+
+    Define Take(src: Int[], c: Int): Int,
+        If Peek(src) != c, Return 0. End.
+        src[0] = src[0] + 1.
+        Return 1.
+    End.
+
+    Define Digit(c: Int): Int,
+        If c < '0', Return 0. End.
+        Return c <= '9'.
+    End.
+
+    Define Initial(c: Int): Int,
+        If c == '_', Return 1. End.
+        If c < 'A', Return 0. End.
+        If c <= 'Z', Return 1. End.
+        If c < 'a', Return 0. End.
+        Return c <= 'z'.
+    End.
+
+    Define Part(c: Int): Int,
+        Return Initial(c) + Digit(c).
+    End.
+
+    # Uma fatia do vocabulário é comparada byte a byte antes de mover o cursor.
+    Define Word(src: Int[], start: Int, size: Int): Int,
+        Keep words: String = "DearMainSayReturnSincerely".
+        If Peek(src) < 0, Return 0. End.
+        Let i: Int = 0.
+        While i < size,
+            If src[src[0]+i] != words[start+i], Return 0. End.
+            i = i + 1.
+        End.
+        If Part(src[src[0]+size]), Return 0. End.
+        src[0] = src[0] + size.
+        Return 1.
+    End.
+
+    Define Priority(c: Int): Int,
+        If c == '+', Return 1. End.
+        If c == '-', Return 1. End.
+        If c == '*', Return 2. End.
+        Return 0.
+    End.
+
+    Define Expression(src: Int[], minimum: Int, depth: Int): Int,
+        If depth > 128, Return 0. End.
+        If Take(src, '-'),
+            If Expression(src, 3, depth+1) == 0, Return 0. End.
+            Say "neg rax".
+        Otherwise,
+            If Take(src, '('),
+                If Expression(src, 1, depth+1) == 0, Return 0. End.
+                If Take(src, ')') == 0, Return 0. End.
+            Otherwise,
+                If Digit(Peek(src)) == 0, Return 0. End.
+                Let value: Int = 0.
+                While Digit(src[src[0]]),
+                    Keep d: Int = src[src[0]] - '0'.
+                    If value > (9223372036854775807-d)/10, Return 0. End.
+                    value = value*10 + d.
+                    src[0] = src[0]+1.
+                End.
+                # Só números validados são emitidos como operandos.
+                Put "mov rax, ".
+                Say value.
+            End.
+        End.
+        Let op: Int = Peek(src).
+        While Priority(op) >= minimum,
+            src[0] = src[0] + 1.
+            Say "push rax".
+            If Expression(src, Priority(op)+1, depth+1) == 0, Return 0. End.
+            Say "pop rcx".
+            If op == '+', Say "add rax, rcx". End.
+            If op == '*', Say "imul rax, rcx". End.
+            If op == '-',
+                Say "sub rcx, rax".
+                Say "mov rax, rcx".
+            End.
+            op = Peek(src).
+        End.
+        Return 1.
+    End.
+
+    Define Text(src: Int[]): Int,
+        Say ".pushsection .rodata".
+        Say "1:".
+
+        While src[src[0]] != 34,
+            If src[src[0]] < 32, Return 0. End.
+            Put ".byte ".
+            Say src[src[0]].
+            src[0] = src[0]+1.
+        End.
+        Say ".byte 10".
+        Say "2:".
+        Say ".popsection".
+        Say "lea rsi, [rip+1b]".
+        Say "mov edx, 2b-1b".
+        Say "call write_all".
+        src[0] = src[0]+1.
+        Keep endsWithDot: Int = src[src[0]-2] == '.'.
+        If Take(src, '.'), Return 1. End.
+        Return endsWithDot.
+    End.
+
+    Define Translate(src: Int[]): Int,
+        If Word(src, 0, 4) == 0, Return 0. End.
+        If Word(src, 4, 4) == 0, Return 0. End.
+        If Take(src, ',') == 0, Return 0. End.
+        # O GNU as resolve os includes a partir da raiz do repositório.
+        Put ".include ". Put 34. Put "bootstrap/x86_64/io.s". Put 34. Put 10.
+        Put ".include ". Put 34. Put "bootstrap/x86_64/runtime.s". Put 34. Put 10.
+        While Peek(src) != -1,
+            If Word(src, 17, 9),
+                If Take(src, ',') == 0, Return 0. End.
+                If Initial(Peek(src)) == 0, Return 0. End.
+                While Part(src[src[0]]), src[0] = src[0]+1. End.
+                If Take(src, '.') == 0, Return 0. End.
+                If Peek(src) != -1, Return 0. End.
+                Say "xor edi, edi".
+                Say "jmp finish".
+                Say ".section .note.GNU-stack".
+                Return 1.
+            End.
+            If Word(src, 8, 3),
+                If Take(src, 34),
+                    If Text(src) == 0, Return 0. End.
+                Otherwise,
+                    If Expression(src, 1, 0) == 0, Return 0. End.
+                    If Take(src, '.') == 0, Return 0. End.
+                    Say "call print_int".
+                End.
+            Otherwise,
+                If Word(src, 11, 6) == 0, Return 0. End.
+                If Expression(src, 1, 0) == 0, Return 0. End.
+                If Take(src, '.') == 0, Return 0. End.
+                Say "mov rdi, rax".
+                Say "jmp finish".
+            End.
+        End.
+        Return 0.
+    End.
+
+    Let source: Int[8100].
+    Let n: Int = 1.
+    Let c: Int = Ask().
+    While c != -1,
+        If n >= Len(source)-1, Return 2. End.
+        source[n] = c.
+        n = n+1.
+        c = Ask().
+    End.
+    source[n] = -1.
+    source[0] = 1.
+    If Translate(source) == 0, Return 1. End.
+    Return 0.
+
+Sincerely,
+    Mailman.

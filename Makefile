@@ -18,3 +18,15 @@ snake: all
 
 test-snake: all
 	python3 tests/snake.py
+
+.PHONY: stage1 test-stage1
+stage1: build/stage1
+
+build/stage1: compiler/mailman.ltr build/mailman mailman
+	@set -eu; tmp=$$(mktemp -d build/stage1.XXXXXX); \
+	trap 'rm -rf "$$tmp"' EXIT; \
+	./mailman build $< "$$tmp/mailman"; \
+	mv "$$tmp/mailman" $@
+
+test-stage1: stage1
+	python3 tests/stage1.py
