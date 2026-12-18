@@ -33,7 +33,10 @@ depth: .skip 8
 .macro need word
     literal "\word"
     call match
-    jnc syntax
+    jc .Lmatched\@
+    literal "esperado '\word\()'"
+    jmp error
+.Lmatched\@:
 .endm
 .macro fail msg
     literal "\msg"
@@ -314,7 +317,11 @@ declaration:
     mov qword ptr [lengths+r15*8], 0
     accept "[", array_declaration
     need "="
-    call expression
+    call skip
+    cmp byte ptr [r12], 34
+    jne 1f
+    fail "esperado Int, recebido String"
+1:  call expression
 bind_local:
     mov rcx, r15
     shl rcx, 4

@@ -29,6 +29,13 @@ Dear Main,
         Return 1.
     End.
 
+    # Estado do diagnóstico: 1033 categoria, 1034 pontuação esperada.
+    Define Need(s: Int[], token: Int): Int,
+        If Take(s,token), Return 1. End.
+        s[1033] = 1. s[1034] = token.
+        Return 0.
+    End.
+
     Define Digit(c: Int): Int,
         Return c >= '0' And c <= '9'.
     End.
@@ -116,7 +123,7 @@ Dear Main,
         If Reserved(s), Return 0. End.
         Keep name: Int = Name(s).
         If name == 0, Return 0. End.
-        If Find(s,name,8,4,s[1]), Return 0. End.
+        If Find(s,name,8,4,s[1]), s[6] = name. s[1033] = 2. Return 0. End.
         Keep slot: Int = 8+s[1]*4.
         s[slot] = name.
         s[slot+2] = 0.
@@ -248,7 +255,7 @@ Dear Main,
         If found == 0,
             If Take(s,'('),
                 If Expression(s,-1,depth+1) == 0, Return 0. End.
-                If Take(s,')') == 0, Return 0. End.
+                If Need(s,')') == 0, Return 0. End.
                 found = 1.
             End.
         End.
@@ -273,12 +280,12 @@ Dear Main,
         End.
         If found == 0,
             If Word(s,64,3),
-                If Take(s,'(') == 0, Return 0. End.
+                If Need(s,'(') == 0, Return 0. End.
                 If Take(s,')'),
                     Say "mov rax, -1".
                 Otherwise,
                     If Expression(s,-1,depth+1) == 0, Return 0. End.
-                    If Take(s,')') == 0, Return 0. End.
+                    If Need(s,')') == 0, Return 0. End.
                 End.
                 Say "call read_byte".
                 found = 1.
@@ -286,11 +293,11 @@ Dear Main,
         End.
         If found == 0,
             If Word(s,67,3),
-                If Take(s,'(') == 0, Return 0. End.
+                If Need(s,'(') == 0, Return 0. End.
                 Keep slot: Int = Symbol(s).
                 If slot == 0, Return 0. End.
                 If s[slot+2] == 0, Return 0. End.
-                If Take(s,')') == 0, Return 0. End.
+                If Need(s,')') == 0, Return 0. End.
                 If Address(s,slot), Say "mov rax, [rcx]". End.
                 found = 1.
             End.
@@ -300,11 +307,11 @@ Dear Main,
             If name == 0, Return 0. End.
             If Take(s,'('),
                 Keep fn: Int = Find(s,name,1040,12,s[3]).
-                If fn == 0, Return 0. End.
+                If fn == 0, s[6] = name. s[1033] = 3. Return 0. End.
                 Let n: Int = 0.
                 While n < s[fn+1],
                     If n,
-                        If Take(s,',') == 0, Return 0. End.
+                        If Need(s,',') == 0, Return 0. End.
                     End.
                     If s[fn+2+n],
                         Keep ref: Int = Symbol(s).
@@ -318,16 +325,16 @@ Dear Main,
                     End.
                     n = n+1.
                 End.
-                If Take(s,')') == 0, Return 0. End.
+                If Need(s,')') == 0, Return 0. End.
                 Put "call .F". Say fn.
                 Put "add rsp, ". Say n*8.
             Otherwise,
                 Keep slot: Int = Find(s,name,8,4,s[1]).
                 If slot == 0, s[6] = name. Return 0. End.
                 If s[slot+2],
-                    If Take(s,'[') == 0, Return 0. End.
+                    If Need(s,'[') == 0, Return 0. End.
                     If Expression(s,-1,depth+1) == 0, Return 0. End.
-                    If Take(s,']') == 0, Return 0. End.
+                    If Need(s,']') == 0, Return 0. End.
                     If Element(s,slot) == 0, Return 0. End.
                 Otherwise,
                     If Address(s,slot) == 0, Return 0. End.
@@ -386,7 +393,8 @@ Dear Main,
             Put "mov edx, ". Say length+newline.
             Say "call write_all".
             If Take(s,'.'), Return 1. End.
-            Return dot.
+            If dot, Return 1. End.
+            Return Need(s,'.').
         End.
         If newline,
             Keep start: Int = s[0].
@@ -405,18 +413,18 @@ Dear Main,
         End.
         If Expression(s,-1,0) == 0, Return 0. End.
         If newline, Say "call print_int". Otherwise, Say "call put_byte". End.
-        Return Take(s,'.').
+        Return Need(s,'.').
     End.
 
     Define Declaration(s: Int[], frozen: Int): Int,
         Keep slot: Int = Fresh(s).
         If slot == 0, Return 0. End.
-        If Take(s,':') == 0, Return 0. End.
+        If Need(s,':') == 0, Return 0. End.
         s[slot+3] = frozen.
         Let length: Int = 0.
         Let space: Int = 8.
         If Word(s,70,6),
-            If Take(s,'=') == 0, Return 0. End.
+            If Need(s,'=') == 0, Return 0. End.
             length = Literal(s).
             If length < 0, Return 0. End.
             space = 8 + (length+8)/8*8.
@@ -427,11 +435,12 @@ Dear Main,
                 length = Decimal(s).
                 If length <= 0, Return 0. End.
                 If length > 65536, Return 0. End.
-                If Take(s,']') == 0, Return 0. End.
+                If Need(s,']') == 0, Return 0. End.
                 space = 8+length*8.
                 s[slot+2] = 1.
             Otherwise,
-                If Take(s,'=') == 0, Return 0. End.
+                If Need(s,'=') == 0, Return 0. End.
+                If Peek(s) == 34, s[1033] = 5. Return 0. End.
                 If Expression(s,-1,0) == 0, Return 0. End.
             End.
         End.
@@ -455,23 +464,24 @@ Dear Main,
         Otherwise,
             Say "mov [rcx], rax".
         End.
-        Return Take(s,'.').
+        Return Need(s,'.').
     End.
 
     Define Assignment(s: Int[]): Int,
+        s[1035] = s[0].
         Keep slot: Int = Symbol(s).
-        If slot == 0, Return 0. End.
-        If s[slot+3], Return 0. End.
+        If slot == 0, s[6] = s[1035]. Return 0. End.
+        If s[slot+3], s[6] = s[1035]. s[1033] = 4. Return 0. End.
         If s[slot+2],
-            If Take(s,'[') == 0, Return 0. End.
+            If Need(s,'[') == 0, Return 0. End.
             If Expression(s,-1,0) == 0, Return 0. End.
-            If Take(s,']') == 0, Return 0. End.
+            If Need(s,']') == 0, Return 0. End.
             If Element(s,slot) == 0, Return 0. End.
         Otherwise,
             If Address(s,slot) == 0, Return 0. End.
         End.
         Say "push rcx".
-        If Take(s,'=') == 0, Return 0. End.
+        If Need(s,'=') == 0, Return 0. End.
         If Expression(s,-1,0) == 0, Return 0. End.
         Say "pop rcx".
         If s[slot+2] == 2,
@@ -479,7 +489,7 @@ Dear Main,
         Otherwise,
             Say "mov [rcx], rax".
         End.
-        Return Take(s,'.').
+        Return Need(s,'.').
     End.
 
     Define Simple(s: Int[]): Int,
@@ -494,7 +504,7 @@ Dear Main,
             Otherwise,
                 Say "mov rdi, rax". Say "jmp finish".
             End.
-            Return Take(s,'.').
+            Return Need(s,'.').
         End.
         Return Assignment(s).
     End.
@@ -519,7 +529,7 @@ Dear Main,
                     If Label('W',id) == 0, Return 0. End.
                 End.
                 If Expression(s,-1,0) == 0, Return 0. End.
-                If Take(s,',') == 0, Return 0. End.
+                If Need(s,',') == 0, Return 0. End.
                 Say "test rax, rax". Put "jz .B". Say id.
                 Keep close: Int = Block(s,depth+1).
                 If loop,
@@ -530,13 +540,13 @@ Dear Main,
                 End.
                 If Label('B',id) == 0, Return 0. End.
                 If close == 2,
-                    If Take(s,',') == 0, Return 0. End.
+                    If Need(s,',') == 0, Return 0. End.
                     If Block(s,depth+1) != 1, Return 0. End.
                 Otherwise,
                     If close != 1, Return 0. End.
                 End.
                 If Label('E',id) == 0, Return 0. End.
-                If Take(s,'.') == 0, Return 0. End.
+                If Need(s,'.') == 0, Return 0. End.
             Otherwise,
                 If Simple(s) == 0, Return 0. End.
             End.
@@ -555,7 +565,7 @@ Dear Main,
         If s[5],
             Say "xor eax, eax". Say "leave". Say "ret".
             If stop != 1, Return 0. End.
-            Return Take(s,'.').
+            Return Need(s,'.').
         End.
         Say "xor edi, edi". Say "jmp finish".
         Say ".section .note.GNU-stack".
@@ -573,24 +583,24 @@ Dear Main,
         s[5] = fn.
         s[3] = s[3]+1.
         s[1] = 0.
-        If Take(s,'(') == 0, Return 0. End.
-        If Take(s,')') == 0,
+        If Need(s,'(') == 0, Return 0. End.
+        If Need(s,')') == 0,
             Let more: Int = 1.
             While more,
                 If s[1] >= 10, Return 0. End.
                 Keep slot: Int = Fresh(s).
                 If slot == 0, Return 0. End.
-                If Take(s,':') == 0, Return 0. End.
+                If Need(s,':') == 0, Return 0. End.
                 If Word(s,32,3) == 0, Return 0. End.
                 If Take(s,'['),
-                    If Take(s,']') == 0, Return 0. End.
+                    If Need(s,']') == 0, Return 0. End.
                     s[slot+2] = 1.
                 End.
                 s[fn+2+s[1]] = s[slot+2].
                 s[1] = s[1]+1.
                 more = Take(s,',').
             End.
-            If Take(s,')') == 0, Return 0. End.
+            If Need(s,')') == 0, Return 0. End.
         End.
         s[fn+1] = s[1].
         Let i: Int = 0.
@@ -598,16 +608,16 @@ Dear Main,
             s[9+i*4] = 8+(s[1]-i)*8.
             i = i+1.
         End.
-        If Take(s,':') == 0, Return 0. End.
+        If Need(s,':') == 0, Return 0. End.
         If Word(s,32,3) == 0, Return 0. End.
-        If Take(s,',') == 0, Return 0. End.
+        If Need(s,',') == 0, Return 0. End.
         Return Frame(s).
     End.
 
     Define Translate(s: Int[]): Int,
         If Word(s,0,4) == 0, Return 0. End.
         If Word(s,4,4) == 0, Return 0. End.
-        If Take(s,',') == 0, Return 0. End.
+        If Need(s,',') == 0, Return 0. End.
         Put ".include ". Put 34. Put "bootstrap/x86_64/io.s". Put 34. Put 10.
         Put ".include ". Put 34. Put "bootstrap/x86_64/terminal.s". Put 34. Put 10.
         Put ".include ". Put 34. Put "bootstrap/x86_64/runtime.s". Put 34. Put 10.
@@ -618,9 +628,9 @@ Dear Main,
         s[5] = 0.
         s[1] = 0.
         If Frame(s) == 0, Return 0. End.
-        If Take(s,',') == 0, Return 0. End.
+        If Need(s,',') == 0, Return 0. End.
         If Name(s) == 0, Return 0. End.
-        If Take(s,'.') == 0, Return 0. End.
+        If Need(s,'.') == 0, Return 0. End.
         Return Peek(s) == -1.
     End.
 
@@ -642,6 +652,13 @@ Dear Main,
         Put "mailman:".
         If Num(row), Put ':'. End.
         If Num(col), Put ": ". End.
+        If s[1033] == 1,
+            Put "esperado '". Put s[1034]. Say "'". Return 1.
+        End.
+        If s[1033] == 2, Say "variavel duplicada". Return 1. End.
+        If s[1033] == 3, Say "funcao desconhecida". Return 1. End.
+        If s[1033] == 4, Say "atribuicao a constante". Return 1. End.
+        If s[1033] == 5, Say "esperado Int, recebido String". Return 1. End.
         If s[6], Say "variavel desconhecida". Otherwise, Say "sintaxe ou tipo invalido". End.
         Return 1.
     End.

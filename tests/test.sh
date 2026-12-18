@@ -281,4 +281,19 @@ for src in 'Let And: Int=3.' 'Say 1 Or .' 'Say Not .' 'Say 0 And missing.'; do
     letter "$src"
     bad '2:'
 done
+letter 'Let x: Int = "texto".'
+bad '2:14: esperado Int, recebido String'
+grep -Fq -- "--> $t/main.ltr:2:14" "$t/error"
+grep -Fxq '   | Let x: Int = "texto".' "$t/error"
+grep -Fxq '   |              ^' "$t/error"
+letter 'Say Missing(0).'
+bad '2:5: funcao desconhecida'
+letter 'Let a: Int=1. Let a: Int=2.'
+bad '2:19: variavel duplicada'
+letter 'Keep x: Int=1. x=2.'
+bad '2:16: atribuicao a constante'
+letter 'Return (1 + 2.'
+bad "2:14: esperado ')'"
+letter 'Say 42'
+bad "3:1: esperado '.'"
 echo "$n testes passaram"

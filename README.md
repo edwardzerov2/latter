@@ -58,6 +58,19 @@ make test
 
 O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separadas. Para evitar sobrescrita, escolha um destino novo em cada build.
 
+### Diagnósticos
+
+`./mailman check carta.ltr` verifica a fonte sem criar executável. Ao encontrar um erro, o lançador retorna um status diferente de zero e imprime a posição em stderr.
+
+```text
+mailman:2:20: esperado Int, recebido String
+  --> carta.ltr:2:20
+   |     Let age: Int = "20".
+   |                    ^
+```
+
+As colunas contam bytes a partir de 1. A prévia substitui bytes fora do ASCII imprimível por `?` para alinhar o indicador. Linhas longas são recortadas perto da posição do erro.
+
 ### Subconjunto implementado
 
 - Entrada `Dear Main,` e encerramento `Sincerely, Nome.`. A assinatura aceita um identificador ASCII e não altera o executável.
