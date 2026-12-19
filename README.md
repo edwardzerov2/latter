@@ -15,6 +15,8 @@ make
 
 Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
 
+Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
+
 ## Terminal em pendrive UEFI
 
 `make usb` gera `build/usb/Latter-USB.zip` para PCs x86-64 UEFI. A pasta EFI pode ser copiada para a raiz de um pendrive FAT32 vazio. O ZIP também inclui uma imagem de disco. O sistema inicia no console do firmware e aceita `help` e `status`. O comando `boot` transfere o controle ao kernel experimental, que precisa de PS/2 ou COM1 para entrada.
@@ -56,7 +58,7 @@ As implementações usam convenções internas diferentes para arrays e emitem d
 
 `make test-all` executa a verificação do bootstrap, os exemplos, a comparação entre implementações, o teste do pacote portátil e o teste de terminal. Requer Python 3 com asserções habilitadas, acesso a pseudoterminais Linux, GNU tar e gzip.
 
-- `make test-parity` verifica 2.048 expressões com um cálculo de referência para inteiros de 64 bits. Depois compara a aceitação de 1.800 variações dos exemplos. As fontes modificadas passam apenas pela análise e geração de Assembly. Uma decisão igual entre compiladores não prova que a gramática esteja correta.
+- `make test-parity` verifica 2.059 expressões com um cálculo de referência para inteiros de 64 bits. Depois compara a aceitação de 1.800 variações dos exemplos. As fontes modificadas passam apenas pela análise e geração de Assembly. Uma decisão igual entre compiladores não prova que a gramática esteja correta.
 - `make test-terminal` abre um pseudoterminal isolado e verifica se o Snake avança sozinho e restaura as configurações ao sair por Q e Ctrl+C.
 
 ## Snake monocromático

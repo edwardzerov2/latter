@@ -522,7 +522,7 @@ normalize:
     ret
 
 comparison:
-    call sum
+    call bit_or
     accept "==", equal
     accept "!=", unequal
     accept "<=", less_equal
@@ -533,7 +533,7 @@ comparison:
 .macro compare name, op
 \name:
     line "push rax"
-    call sum
+    call bit_or
     line "pop rcx"
     line "cmp rcx, rax"
     line "\op al"
@@ -546,6 +546,41 @@ compare less_equal, setle
 compare greater_equal, setge
 compare less, setl
 compare greater, setg
+
+.macro bit_level name, child, token, insn
+\name:
+    call \child
+.Lagain\@:
+    accept "\token", .Lright\@
+    ret
+.Lright\@:
+    line "push rax"
+    call \child
+    line "pop rcx"
+    line "\insn rax, rcx"
+    jmp .Lagain\@
+.endm
+bit_level bit_or, bit_xor, "|", or
+bit_level bit_xor, bit_and, "^", xor
+bit_level bit_and, shift_expr, "&", and
+
+shift_expr:
+    call sum
+shift_next:
+    accept "<<", shift_left
+    accept ">>", shift_right
+    ret
+.macro shift_body name, insn
+\name:
+    line "push rax"
+    call sum
+    line "mov rcx, rax"
+    line "pop rax"
+    line "\insn rax, cl"
+    jmp shift_next
+.endm
+shift_body shift_left, shl
+shift_body shift_right, shr
 
 sum:
     call product
@@ -610,6 +645,7 @@ unary:
     dec qword ptr [depth]
     ret
 atom:
+    accept "~", bit_not
     accept Not, logical_not
     accept Len, length_of
     accept Ask, ask_byte
@@ -638,6 +674,10 @@ logical_not:
     line "sete al"
     line "movzx eax, al"
     ret
+bit_not:
+    call unary
+    line "not rax"
+    ret
 negative:
     call unary
     line "neg rax"
@@ -646,19 +686,46 @@ paren:
     call expression
     need ")"
     ret
-decimal:
+integer_literal:
+    mov r8d, 10
+    cmp byte ptr [r12], '0'
+    jne digits
+    mov al, [r12+1]
+    or al, 32
+    cmp al, 'x'
+    je hex_prefix
+    cmp al, 'b'
+    jne digits
+    mov r8d, 2
+    jmp prefixed
+hex_prefix:
+    mov r8d, 16
+prefixed:
+    add r12, 2
+digits:
+    mov r9, r12
     xor eax, eax
 1:  movzx ecx, byte ptr [r12]
     sub ecx, '0'
     cmp ecx, 9
-    ja 2f
-    imul rax, rax, 10
+    jbe 2f
+    movzx ecx, byte ptr [r12]
+    or ecx, 32
+    sub ecx, 'a'
+    cmp ecx, 5
+    ja 3f
+    add ecx, 10
+2:  cmp ecx, r8d
+    jae 3f
+    imul rax, r8
     jo overflow
     add rax, rcx
     jo overflow
     inc r12
     jmp 1b
-2:  ret
+3:  cmp r12, r9
+    je syntax
+    ret
 character:
     movzx eax, byte ptr [r12+1]
     cmp eax, 32
@@ -672,7 +739,7 @@ character:
 invalid_character:
     fail "esperado um caractere ASCII"
 integer:
-    call decimal
+    call integer_literal
 emit_int:
     push rax
     emit "mov rax, "

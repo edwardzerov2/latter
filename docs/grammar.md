@@ -22,23 +22,36 @@ jump       = ("Break" | "Continue") "." ;
 loop       = "While" expr "," block "End" "." ;
 expr       = conjunction { "Or" conjunction } ;
 conjunction = comparison { "And" comparison } ;
-comparison = sum [ ("==" | "!=" | "<=" | ">=" | "<" | ">") sum ] ;
+comparison = bitOr [ ("==" | "!=" | "<=" | ">=" | "<" | ">") bitOr ] ;
+bitOr      = bitXor { "|" bitXor } ;
+bitXor     = bitAnd { "^" bitAnd } ;
+bitAnd     = shift { "&" shift } ;
+shift      = sum { ("<<" | ">>") sum } ;
 sum        = product { ("+" | "-") product } ;
 product    = atom { ("*" | "/" | "%") atom } ;
-atom       = number | character | ("-" | "Not") atom | "(" expr ")"
+atom       = number | character | ("-" | "Not" | "~") atom | "(" expr ")"
            | name [ "[" expr "]" | "(" [ expr { "," expr } ] ")" ]
            | "Ask" "(" [ expr ] ")" | "Len" "(" name ")" ;
 id         = (letterASCII | "_") { letterASCII | digit | "_" } ;
-number     = digit { digit } ;
+number     = digit { digit } | ("0x" | "0X") hex { hex }
+           | ("0b" | "0B") bit { bit } ;
+bit        = "0" | "1" ;
+hex        = digit | "a" … "f" | "A" … "F" ;
 ```
 
 ## Regras léxicas
 
-- `letterASCII` cobre A–Z e a–z. `digit` cobre 0–9. Zeros à esquerda são decimais.
+- `letterASCII` cobre A–Z e a–z. `digit` cobre 0–9. Sem prefixo, zeros à esquerda são decimais. O maior literal em qualquer base é 0x7FFFFFFFFFFFFFFF.
 - `name` é um `id` exceto Dear, Sincerely, From, import, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, Break, Continue, End, Int, Len, String, Not, And e Or. A assinatura aceita qualquer `id`.
 - `character` usa aspas simples em torno de um byte entre 32 e 126. `text` usa aspas duplas em torno de zero ou mais bytes a partir de 32, exceto aspas duplas. Não há escapes. Nem o compilador nem o programa gerado validam UTF-8.
 - Espaço, tabulação, CR e LF separam tokens. Fora de literais, `#` inicia um comentário até LF ou fim de arquivo.
 - Exceção ao terminador de `say` e `put` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.
+
+## Operações bit a bit
+
+Em ordem crescente de precedência, `|` combina bits, `^` calcula o OU exclusivo, `&` aplica uma máscara e `<<` e `>>` deslocam bits. Esses operadores ficam acima das comparações e abaixo da soma. O complemento `~` inverte os 64 bits e tem a precedência do menos unário. Ao contrário de `And` e `Or`, os operadores binários de bits avaliam ambos os lados.
+
+Os deslocamentos preenchem com zeros e usam os seis bits baixos da contagem. Assim, `-1 >> 1` resulta em `0x7FFFFFFFFFFFFFFF` e `1 << 64` resulta em 1. Veja [o exemplo IPv4](../examples/bits.ltr).
 
 ## Resolução e execução
 

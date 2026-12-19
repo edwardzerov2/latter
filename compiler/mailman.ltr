@@ -145,16 +145,42 @@ Dear Main,
         Return 1.
     End.
 
-    Define Decimal(s: Int[]): Int,
+    Define IntegerLiteral(s: Int[]): Int,
         If Digit(Peek(s)) == 0, Return -1. End.
+        Let base: Int = 10.
+        If s[s[0]] == '0',
+            Keep prefix: Int = s[s[0]+1].
+            If prefix == 'x' Or prefix == 'X', base = 16. End.
+            If prefix == 'b' Or prefix == 'B', base = 2. End.
+            If base != 10, s[0] = s[0]+2. End.
+        End.
+        Keep start: Int = s[0].
         Let value: Int = 0.
-        While Digit(s[s[0]]),
-            Keep d: Int = s[s[0]]-'0'.
-            If value > (9223372036854775807-d)/10, Return -1. End.
-            value = value*10+d.
+        While 1,
+            Keep c: Int = s[s[0]].
+            Let d: Int = 16.
+            If Digit(c), d = c-'0'. End.
+            If c >= 'a' And c <= 'f', d = c-'a'+10. End.
+            If c >= 'A' And c <= 'F', d = c-'A'+10. End.
+            If d >= base, Break. End.
+            If value > (9223372036854775807-d)/base, Return -1. End.
+            value = value*base+d.
             s[0] = s[0]+1.
         End.
+        If start == s[0], Return -1. End.
         Return value.
+    End.
+
+    # 256 e 257 representam os tokens compostos << e >>.
+    Define Operator(s: Int[]): Int,
+        Keep c: Int = Peek(s).
+        If c == '<' Or c == '>',
+            If s[s[0]+1] == c,
+                If c == '<', Return 256. End.
+                Return 257.
+            End.
+        End.
+        Return c.
     End.
 
     Define Priority(c: Int): Int,
@@ -162,11 +188,15 @@ Dear Main,
         If c == '!', Return 1. End.
         If c == '<', Return 1. End.
         If c == '>', Return 1. End.
-        If c == '+', Return 2. End.
-        If c == '-', Return 2. End.
-        If c == '*', Return 3. End.
-        If c == '/', Return 3. End.
-        If c == '%', Return 3. End.
+        If c == '|', Return 2. End.
+        If c == '^', Return 3. End.
+        If c == '&', Return 4. End.
+        If c == 256 Or c == 257, Return 5. End.
+        If c == '+', Return 6. End.
+        If c == '-', Return 6. End.
+        If c == '*', Return 7. End.
+        If c == '/', Return 7. End.
+        If c == '%', Return 7. End.
         Return 0.
     End.
 
@@ -177,7 +207,15 @@ Dear Main,
         If op == '-',
             Say "sub rcx, rax". Say "mov rax, rcx". Return 1.
         End.
-        If Priority(op) == 3,
+        If op == '|', Say "or rax, rcx". Return 1. End.
+        If op == '^', Say "xor rax, rcx". Return 1. End.
+        If op == '&', Say "and rax, rcx". Return 1. End.
+        If op == 256 Or op == 257,
+            Say "xchg rax, rcx".
+            If op == 256, Say "shl rax, cl". Otherwise, Say "shr rax, cl". End.
+            Return 1.
+        End.
+        If Priority(op) == 7,
             Say "xchg rax, rcx".
             Say "test rcx, rcx". Say "jz division_error".
             Say "cmp rcx, -1". Say "jne 3f".
@@ -245,13 +283,20 @@ Dear Main,
         End.
         Let found: Int = 0.
         If Word(s,81,3),
-            If Expression(s,4,depth+1) == 0, Return 0. End.
+            If Expression(s,8,depth+1) == 0, Return 0. End.
             Say "test rax, rax". Say "sete al". Say "movzx eax, al".
             found = 1.
         End.
         If found == 0,
+            If Take(s,'~'),
+                If Expression(s,8,depth+1) == 0, Return 0. End.
+                Say "not rax".
+                found = 1.
+            End.
+        End.
+        If found == 0,
             If Take(s,'-'),
-                If Expression(s,4,depth+1) == 0, Return 0. End.
+                If Expression(s,8,depth+1) == 0, Return 0. End.
                 Say "neg rax".
                 found = 1.
             End.
@@ -276,7 +321,7 @@ Dear Main,
         End.
         If found == 0,
             If Digit(Peek(s)),
-                Keep value: Int = Decimal(s).
+                Keep value: Int = IntegerLiteral(s).
                 If value < 0, Return 0. End.
                 Put "mov rax, ". Say value.
                 found = 1.
@@ -359,10 +404,11 @@ Dear Main,
             End.
         End.
 
-        Let op: Int = Peek(s).
+        Let op: Int = Operator(s).
         While Priority(op) >= minimum,
             Keep level: Int = Priority(op).
             s[0] = s[0]+1.
+            If level == 5, s[0] = s[0]+1. End.
             Let eq: Int = 0.
             If level == 1,
                 If s[s[0]] == '=',
@@ -376,7 +422,7 @@ Dear Main,
             Say "push rax".
             If Expression(s,level+1,depth+1) == 0, Return 0. End.
             If Operation(op,eq) == 0, Return 0. End.
-            op = Peek(s).
+            op = Operator(s).
             If level == 1, Return 1. End.
         End.
         Return 1.
@@ -444,7 +490,7 @@ Dear Main,
         Otherwise,
             If Word(s,32,3) == 0, Return 0. End.
             If Take(s,'['),
-                length = Decimal(s).
+                length = IntegerLiteral(s).
                 If length <= 0, Return 0. End.
                 If length > 65536, Return 0. End.
                 If Need(s,']') == 0, Return 0. End.

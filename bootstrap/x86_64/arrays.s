@@ -23,7 +23,7 @@ array_declaration:
     sub eax, '0'
     cmp eax, 9
     ja invalid_length
-    call decimal
+    call integer_literal
     test rax, rax
     jz invalid_length
     mov [lengths+r15*8], rax

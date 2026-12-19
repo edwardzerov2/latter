@@ -22,13 +22,15 @@ def expr(depth):
         value = rng.choice((0, 1, -1, 2**63-1, rng.randrange(-999, 1000)))
         return str(value), value
     left, a = expr(depth-1)
-    op = rng.choice(('+', '-', '*', '/', '%', 'And', 'Or', '==', '!=', '<=', '>=', '<', '>'))
+    op = rng.choice(('&', '|', '^', '<<', '>>', '+', '-', '*', '/', '%', 'And', 'Or', '==', '!=', '<=', '>=', '<', '>'))
     right, b = expr(depth-1)
     if op in ('/', '%') and b == 0:
         right, b = '-1', -1
     # Truncate toward zero without converting to floating point.
     q = (abs(a) // abs(b)) * (-1 if (a < 0) != (b < 0) else 1) if b else 0
     result = {
+        '&': a & b, '|': a | b, '^': a ^ b,
+        '<<': a << (b & 63), '>>': (a % (1 << 64)) >> (b & 63),
         '+': a+b, '-': a-b, '*': a*b, '/': q, '%': a-q*b,
         'And': bool(a and b), 'Or': bool(a or b),
         '==': a == b, '!=': a != b, '<=': a <= b, '>=': a >= b, '<': a < b, '>': a > b,
@@ -42,6 +44,13 @@ def valid_cases():
         obj = Path(temp) / 'program.o'
         for batch in range(16):
             expressions = [expr(3) for _ in range(128)]
+            if batch == 0:
+                expressions.extend([
+                    ('~0', -1), ('0X7fffffffffffffff', 2**63-1), ('0B1010 & 0xf', 10),
+                    ('1 << 2 + 1', 8), ('1 << 63 >> 63', 1), ('-1 >> 1', 2**63-1),
+                    ('1 << 64', 1), ('1 | 2 ^ 3 & 1', 3), ('0x45 & 15 == 5 And 1', 1),
+                    ('~0xFF & 0x1234', 0x1200), ('1 << -1', -2**63),
+                ])
             source = ('Dear Main,\n' + ''.join(f'Say {code}.\n' for code, _ in expressions)
                       + 'Sincerely, Test.').encode()
             expected = [str(value) for _, value in expressions]
@@ -54,7 +63,11 @@ def valid_cases():
                 assert len(expected) == len(actual)
                 for case, output, want in zip(expressions, actual, expected):
                     assert output == want, (batch, compiler, case, output, want)
-    print('2048 expressões de 64 bits conferidas nas duas implementações.')
+    for compiler in implementations:
+        for bad in ('0x', '0b2', '0xg', '0x8000000000000000', '0b1012', '1 <<', '1 > > 2', '~'):
+            src = f'Dear Main, Say {bad}. Sincerely, Test.'.encode()
+            assert translate(compiler, src).returncode == 1, (compiler, bad)
+    print('2059 expressões de 64 bits conferidas nas duas implementações.')
 
 
 def changed_sources():

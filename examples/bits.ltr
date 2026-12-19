@@ -1,0 +1,9 @@
+Dear Main,
+    # Primeiro byte de um pacote IPv4 de exemplo.
+    Keep header: Int = 0x45.
+    Keep version: Int = header >> 4.
+    Keep bytes: Int = (header & 0b1111) * 4.
+    Say version.
+    Say bytes.
+    Say (version << 4) | (bytes / 4).
+Sincerely, Developer.
