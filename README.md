@@ -13,7 +13,7 @@ make
 ./mailman run examples/hello.ltr
 ```
 
-Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
+Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md), explore a [wiki local](wiki/Home.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
 
 Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
 
