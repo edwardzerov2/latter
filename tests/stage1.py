@@ -40,6 +40,9 @@ def compare(source, directory, expected, status=0):
 
 with tempfile.TemporaryDirectory() as folder:
     work = Path(folder)
+    kernel = run(["build/stage1"],
+                 b"Dear Kernel, Say Ask(180). Sincerely, Developer.")
+    assert kernel.returncode == 0 and b"call read_byte" in kernel.stdout, kernel.stderr
     compare(Path("examples/hello.ltr").read_bytes(), work, b"Hello, world.\n")
     compare(b'Dear Main, Sincerely, Me.', work, b'')
     compare('Dear Main, Say "Olá, #!". Say "". Say "OK." # fim\n'

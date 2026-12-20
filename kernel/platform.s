@@ -23,6 +23,7 @@ services: .skip 8
 console_in: .skip 8
 console_out: .skip 8
 event_index: .skip 8
+timeout_remaining: .skip 8
 key: .skip 4
 wide: .skip 4
 native_mode: .skip 1
@@ -133,6 +134,32 @@ native_start:
 read_byte:
     cmp byte ptr [rip+native_mode], 0
     jne native_read
+    cmp rax, -1
+    je read_key
+    test rax, rax
+    js input_error
+    cmp rax, 2147483647
+    jg input_error
+    mov [rip+timeout_remaining], rax
+read_timed_key:
+    mov rcx, [rip+console_in]
+    mov rax, rcx
+    lea rdx, [rip+key]
+    firmware 8                    # ReadKeyStroke
+    test rax, rax
+    jz timed_got_key
+    mov rdx, 0x8000000000000006    # EFI_NOT_READY
+    cmp rax, rdx
+    jne input_error
+    cmp qword ptr [rip+timeout_remaining], 0
+    je timed_out
+    mov ecx, 1000                  # Stall for one millisecond
+    mov rax, [rip+services]
+    firmware 248                  # Stall
+    test rax, rax
+    jnz input_error
+    dec qword ptr [rip+timeout_remaining]
+    jmp read_timed_key
 read_key:
     mov rcx, [rip+console_in]
     mov rax, rcx
@@ -158,6 +185,23 @@ got_key:
     movzx eax, word ptr [rip+key+2]
     test eax, eax
     jz read_key
+    ret
+timed_got_key:
+    movzx eax, word ptr [rip+key+2]
+    test eax, eax
+    jnz timed_return
+    cmp qword ptr [rip+timeout_remaining], 0
+    je timed_out
+    mov ecx, 1000
+    mov rax, [rip+services]
+    firmware 248
+    test rax, rax
+    jnz input_error
+    dec qword ptr [rip+timeout_remaining]
+    jmp read_timed_key
+timed_out:
+    mov rax, -2
+timed_return:
     ret
 
 write_all:
