@@ -340,7 +340,6 @@ Dear Main,
                 If Take(s,')'),
                     Say "mov rax, -1".
                 Otherwise,
-                    If s[1036], Return 0. End.
                     If Expression(s,-1,depth+1) == 0, Return 0. End.
                     If Need(s,')') == 0, Return 0. End.
                 End.
