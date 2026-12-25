@@ -26,4 +26,18 @@ if ./mailman build 'my letter.ltr' 'my letter.ltr' 2>/dev/null; then
 fi
 cmp 'my letter.ltr' 'my compiler/examples/math.ltr'
 LATTER_STAGE=2 ./mailman run 'my compiler/examples/factorial.ltr' | grep -qx 3628800
+# The kernel runtime belongs to Letter OS, but its compiler target stays available.
+test ! -e 'my compiler/kernel'
+test ! -e 'my compiler/docs/usb.md'
+printf 'Dear Kernel, Say Ask(180). Sincerely, Developer.\n' > 'kernel letter.ltr'
+for stage in 1 2 3; do
+    LATTER_STAGE=$stage ./mailman check 'kernel letter.ltr'
+    LATTER_STAGE=$stage ./mailman emit 'kernel letter.ltr' | grep -Fxq '.include "kernel/platform.s"'
+    if LATTER_STAGE=$stage ./mailman build 'kernel letter.ltr' 'kernel output' 2> kernel-error; then
+        echo 'O pacote Linux aceitou montar um kernel sem o runtime do Letter OS' >&2
+        exit 1
+    fi
+    grep -Fq 'projeto Letter OS' kernel-error
+    test ! -e 'kernel output'
+done
 echo 'Pacote validado fora do projeto.'

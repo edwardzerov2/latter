@@ -8,7 +8,7 @@ Um módulo principal usa `Dear Main,`, seguido por definições e instruções, 
 
 O tipo escalar é `Int`, inteiro assinado de 64 bits. Arrays e strings são indexáveis; `Len(nome)` retorna o tamanho. `Let` declara valores mutáveis, enquanto `Keep` declara valores que não podem ser reatribuídos.
 
-As instruções centrais incluem `Say`, `Put`, `Return`, `If`/`Otherwise`, `While`, `Break` e `Continue`. A entrada padrão é `Ask()`; no alvo Kernel, `Ask(ms)` usa tempo limite enquanto UEFI está ativo.
+As instruções centrais incluem `Say`, `Put`, `Return`, `If`/`Otherwise`, `While`, `Break` e `Continue`. A entrada padrão é `Ask()`; no Linux, `Ask(ms)` usa um tempo limite.
 
 ## Expressões
 

@@ -5,6 +5,6 @@ Latter trata módulos como cartas: uma saudação, um corpo de instruções e um
 - [Primeira carta](Getting-Started.md)
 - [Referência da linguagem](Language.md)
 - [Compiladores e bootstrap](Compiler-and-Bootstrap.md)
-- [Kernel e alvo UEFI](Kernel.md)
+- [Letter OS (projeto separado)](https://github.com/edwardzerov2/letter-os)
 
 Esta wiki acompanha o código do repositório. As páginas devem descrever comportamento implementado e apontar para os testes que o verificam.

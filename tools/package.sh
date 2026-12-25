@@ -7,9 +7,6 @@ tmp=$(mktemp -d build/package.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 root="$tmp/$name"
 mkdir -p "$root/build" "$root/examples" "$root/bootstrap/x86_64" "$root/std" "$root/docs"
-mkdir -p "$root/kernel"
-cp kernel/*.s kernel/*.inc kernel/kernel.ltr "$root/kernel/"
-cp docs/usb.md "$root/docs/"
 cp mailman "$root/"
 cp README.md "$root/"
 cp docs/grammar.md docs/primeira-carta.md "$root/docs/"

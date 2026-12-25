@@ -11,4 +11,4 @@ O compilador atual está em [compiler/mailman.ltr](../compiler/mailman.ltr). O p
 
 `make verify` reconstrói e compara gerações. `make test-all` também verifica exemplos, paridade, terminal e pacote. Uma mudança de sintaxe ou semântica deve atualizar gramática, testes das gerações aplicáveis e exemplos quando fizer sentido.
 
-O alvo `Dear Kernel,` compartilha a gramática e emite Assembly para o runtime freestanding do Latter OS. `Ask(ms)` nesse alvo depende dos serviços UEFI; no modo nativo, `Ask()` continua bloqueante.
+O alvo `Dear Kernel,` do compilador escrito em Latter emite Assembly para o runtime freestanding do [Letter OS](https://github.com/edwardzerov2/letter-os). Use `mailman emit` com `LATTER_STAGE=1` (ou superior); o projeto do sistema é responsável pela montagem e ligação. Na plataforma Linux, `Ask()` espera a entrada e `Ask(ms)` usa um tempo limite.

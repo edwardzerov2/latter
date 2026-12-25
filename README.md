@@ -17,11 +17,9 @@ Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](do
 
 Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
 
-## Terminal em pendrive UEFI
+## Latter OS
 
-`make usb` gera `build/usb/Latter-USB.zip` para PCs x86-64 UEFI. A pasta EFI pode ser copiada para a raiz de um pendrive FAT32 vazio. O ZIP também inclui uma imagem de disco. O sistema inicia no console do firmware e aceita `help` e `status`. O comando `boot` transfere o controle ao kernel experimental, que precisa de PS/2 ou COM1 para entrada.
-
-Leia o [guia de inicialização e limitações](docs/usb.md) antes de testar. A implementação está em [kernel/kernel.ltr](kernel/kernel.ltr). A geração inicial em Assembly continua voltada ao Linux. O alvo `Dear Kernel,` usa o compilador escrito em Latter.
+O sistema operacional experimental e suas ferramentas de imagem USB ficam no repositório [Letter OS](https://github.com/edwardzerov2/letter-os). O compilador escrito em Latter mantém o alvo `Dear Kernel,` usado por esse projeto para emitir Assembly; a montagem e a ligação do kernel são feitas no repositório do sistema. Aqui, `mailman build` e `mailman run` geram executáveis nativos Linux.
 
 ## Reproduzir o bootstrap
 
