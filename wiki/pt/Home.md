@@ -1,6 +1,6 @@
 # Wiki da Latter
 
-[English](../Home.md) | **Português (Brasil)** | [Español](../es/Home.md)
+[English](../Home.md) | **Português** | [Español](../es/Home.md)
 
 Latter trata módulos como cartas: uma saudação, um corpo de instruções e uma assinatura.
 

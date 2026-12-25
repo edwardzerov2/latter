@@ -1,6 +1,6 @@
 # Gramática del bootstrap
 
-[English](grammar.md) | [Português (Brasil)](grammar.pt-BR.md) | **Español**
+[English](grammar.md) | [Português](grammar.pt.md) | **Español**
 
 Esta referencia describe lo que acepta el compilador en ensamblador. En la EBNF siguiente, los corchetes indican opciones, las llaves indican repetición, las barras verticales separan alternativas y las comillas delimitan terminales. Los nombres distinguen mayúsculas y minúsculas.
 

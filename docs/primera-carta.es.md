@@ -1,6 +1,6 @@
 # Tu primera carta
 
-[English](first-letter.md) | [Português (Brasil)](primeira-carta.md) | **Español**
+[English](first-letter.md) | [Português](primeira-carta.md) | **Español**
 
 Esta guía utiliza Linux x86-64. Ejecuta los comandos desde la raíz del repositorio. En Arch, comprueba si tienes las herramientas básicas con `command -v make as ld`. Los comandos vienen de `make` y `binutils`. Para ejecutar la verificación completa, también necesitas Python 3, tar y gzip.
 

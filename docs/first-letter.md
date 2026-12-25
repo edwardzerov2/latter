@@ -1,6 +1,6 @@
 # Your first letter
 
-**English** | [Português (Brasil)](primeira-carta.md) | [Español](primera-carta.es.md)
+**English** | [Português](primeira-carta.md) | [Español](primera-carta.es.md)
 
 This guide uses Linux x86-64. Run the commands from the repository root. On Arch, check that the basic tools are available with `command -v make as ld`. They come from `make` and `binutils`. The full verification also requires Python 3, tar, and gzip.
 

@@ -1,6 +1,6 @@
 # Latter wiki
 
-**English** | [Português (Brasil)](pt-BR/Home.md) | [Español](es/Home.md)
+**English** | [Português](pt/Home.md) | [Español](es/Home.md)
 
 Latter treats modules as letters: a greeting, a body of instructions, and a signature.
 

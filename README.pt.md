@@ -2,7 +2,7 @@
 
 > Don't write code. Write letters.
 
-[English](README.md) | **Português (Brasil)** | [Español](README.es.md)
+[English](README.md) | **Português** | [Español](README.es.md)
 
 Latter é uma proposta de linguagem de programação em que cada módulo tem a forma de uma carta. A saudação identifica o módulo, o corpo contém instruções e a assinatura encerra o arquivo. A gramática deve permitir que o compilador interprete cada frase de maneira determinística.
 
@@ -15,7 +15,7 @@ make
 ./mailman run examples/hello.ltr
 ```
 
-Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.pt-BR.md), explore a [wiki local](wiki/pt-BR/Home.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
+Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.pt.md), explore a [wiki local](wiki/pt/Home.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
 
 Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
 
@@ -140,7 +140,7 @@ Say message.
 
 Execute `./mailman run examples/message.ltr`. Uma String tem comprimento fixo e é inicializada com um literal. Cada posição guarda um byte. Atribuições preservam os oito bits inferiores. `Len` conta bytes de texto ou elementos de array. Por exemplo, `"á"` em UTF-8 ocupa dois bytes. Alterar somente um deles pode invalidar o caractere. `Keep` impede reatribuição e escrita nos elementos.
 
-Consulte a [gramática do compilador](docs/grammar.pt-BR.md) para regras léxicas, precedência e escopo.
+Consulte a [gramática do compilador](docs/grammar.pt.md) para regras léxicas, precedência e escopo.
 
 ## Arrays e entrada de dados
 
@@ -240,11 +240,11 @@ O lançador passa a saída para GNU as e GNU ld. O resultado é um executável E
 - [x] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
 - [x] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
 
-- [x] Disponibilizar README, wiki local, gramática e guia inicial em inglês, português brasileiro e espanhol.
+- [x] Disponibilizar README, wiki local, gramática e guia inicial em inglês, português e espanhol.
 - [ ] Manter as traduções sincronizadas e planejar a localização dos diagnósticos e da ajuda da CLI.
 
 ## O que ainda está em aberto
 
 O gerenciador de pacotes `postman`, módulos externos, outras arquiteturas, alocação dinâmica e uma interface para bibliotecas C ainda não foram implementados. A escolha da licença permanece em aberto.
 
-O inglês é o idioma canônico da documentação; português brasileiro e espanhol são traduções mantidas. As palavras-chave do código-fonte continuam em inglês. A localização de diagnósticos e da ajuda da CLI está planejada, ainda não implementada. Consulte as [diretrizes de documentação](docs/localization.md).
+O inglês é o idioma canônico da documentação; português e espanhol são traduções mantidas. As palavras-chave do código-fonte continuam em inglês. A localização de diagnósticos e da ajuda da CLI está planejada, ainda não implementada. Consulte as [diretrizes de documentação](docs/localization.md).

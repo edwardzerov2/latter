@@ -1,6 +1,6 @@
 # Quick reference
 
-**English** | [Português (Brasil)](pt-BR/Language.md) | [Español](es/Language.md)
+**English** | [Português](pt/Language.md) | [Español](es/Language.md)
 
 ## Structure
 

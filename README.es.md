@@ -2,7 +2,7 @@
 
 > Don't write code. Write letters.
 
-[English](README.md) | [Português (Brasil)](README.pt-BR.md) | **Español**
+[English](README.md) | [Português](README.pt.md) | **Español**
 
 Latter es una propuesta de lenguaje de programación en la que cada módulo tiene la forma de una carta. El saludo identifica el módulo, el cuerpo contiene instrucciones y la firma cierra el archivo. La gramática permite que el compilador interprete cada frase de forma determinista.
 
@@ -239,11 +239,11 @@ El lanzador pasa la salida a GNU as y GNU ld. El resultado es un ejecutable ELF 
 - [x] Escribir un Snake monocromático en Latter para probar todas estas funciones juntas.
 - [x] Reescribir el compilador en Latter y compilarlo con la versión en ensamblador.
 - [x] Utilizar el nuevo compilador para recompilar su propio código y ejecutar la misma batería de pruebas. Conservar la versión en ensamblador para reconstruir la cadena desde el inicio.
-- [x] Ofrecer README, wiki local, gramática y guía inicial en inglés, portugués de Brasil y español.
+- [x] Ofrecer README, wiki local, gramática y guía inicial en inglés, portugués y español.
 - [ ] Mantener sincronizadas las traducciones y planificar la localización de diagnósticos y ayuda de CLI.
 
 ## Qué queda pendiente
 
 El gestor de paquetes `postman`, los módulos externos, otras arquitecturas, la asignación dinámica y una interfaz para bibliotecas C aún no están implementados. La licencia sigue pendiente.
 
-El inglés es el idioma canónico de la documentación; el portugués de Brasil y el español son traducciones mantenidas. Las palabras clave del código fuente siguen en inglés. La localización de los diagnósticos y la ayuda de CLI está planificada, todavía no implementada. Véanse las [directrices de documentación](docs/localization.md).
+El inglés es el idioma canónico de la documentación; el portugués y el español son traducciones mantenidas. Las palabras clave del código fuente siguen en inglés. La localización de los diagnósticos y la ayuda de CLI está planificada, todavía no implementada. Véanse las [directrices de documentación](docs/localization.md).

@@ -1,6 +1,6 @@
 # Referência rápida
 
-[English](../Language.md) | **Português (Brasil)** | [Español](../es/Language.md)
+[English](../Language.md) | **Português** | [Español](../es/Language.md)
 
 ## Estrutura
 
@@ -14,7 +14,7 @@ As instruções centrais incluem `Say`, `Put`, `Return`, `If`/`Otherwise`, `Whil
 
 ## Expressões
 
-A linguagem oferece aritmética inteira, comparações, `And`, `Or`, `Not`, operações bit a bit (`&`, `|`, `^`, `~`) e deslocamentos (`<<`, `>>`). Consulte precedência, limites e regras de escopo em [docs/grammar.md](../../docs/grammar.pt-BR.md).
+A linguagem oferece aritmética inteira, comparações, `And`, `Or`, `Not`, operações bit a bit (`&`, `|`, `^`, `~`) e deslocamentos (`<<`, `>>`). Consulte precedência, limites e regras de escopo em [docs/grammar.md](../../docs/grammar.pt.md).
 
 ## Exemplos
 

@@ -1,6 +1,6 @@
 # Compiladores y bootstrap
 
-[English](../Compiler-and-Bootstrap.md) | [Português (Brasil)](../pt-BR/Compiler-and-Bootstrap.md) | **Español**
+[English](../Compiler-and-Bootstrap.md) | [Português](../pt/Compiler-and-Bootstrap.md) | **Español**
 
 El compilador actual se encuentra en [compiler/mailman.ltr](../../compiler/mailman.ltr). El proyecto conserva un compilador inicial en ensamblador para poder reconstruir las versiones posteriores.
 

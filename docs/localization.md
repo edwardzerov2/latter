@@ -1,11 +1,11 @@
 # Documentation and localization
 
-English is the canonical language of the project documentation. Brazilian Portuguese (`pt-BR`) and Spanish (`es`) are supported translations.
+English is the canonical language of the project documentation. Portuguese (`pt`) and Spanish (`es`) are supported translations. The current Portuguese text follows Brazilian usage; `pt` is the project-wide language identifier.
 
 | Language | README | Wiki | Grammar | First letter |
 | --- | --- | --- | --- | --- |
 | English (default) | [README](../README.md) | [Wiki](../wiki/Home.md) | [Grammar](grammar.md) | [Guide](first-letter.md) |
-| Português (Brasil) | [README](../README.pt-BR.md) | [Wiki](../wiki/pt-BR/Home.md) | [Gramática](grammar.pt-BR.md) | [Guia](primeira-carta.md) |
+| Português | [README](../README.pt.md) | [Wiki](../wiki/pt/Home.md) | [Gramática](grammar.pt.md) | [Guia](primeira-carta.md) |
 | Español | [README](../README.es.md) | [Wiki](../wiki/es/Home.md) | [Gramática](grammar.es.md) | [Guía](primera-carta.es.md) |
 
 ## Maintenance
@@ -17,4 +17,4 @@ English is the canonical language of the project documentation. Brazilian Portug
 
 ## Planned localization
 
-The current grammar uses English keywords. Documentation localization does not introduce alternative syntax. Compiler diagnostics and command-line help currently contain Portuguese text; localizing those interfaces is a separate future milestone for English, Brazilian Portuguese, and Spanish. Plan stable diagnostic identifiers and locale selection, translate messages, and test exit status and source positions independently of the message language. No locale switch or localized grammar is implemented yet.
+The current grammar uses English keywords. Documentation localization does not introduce alternative syntax. Compiler diagnostics and command-line help currently contain Portuguese text; localizing those interfaces is a separate future milestone for English, Portuguese, and Spanish. Plan stable diagnostic identifiers and locale selection, translate messages, and test exit status and source positions independently of the message language. No locale switch or localized grammar is implemented yet.

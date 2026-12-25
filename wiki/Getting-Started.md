@@ -1,6 +1,6 @@
 # First letter
 
-**English** | [Português (Brasil)](pt-BR/Getting-Started.md) | [Español](es/Getting-Started.md)
+**English** | [Português](pt/Getting-Started.md) | [Español](es/Getting-Started.md)
 
 Install GNU Make, GNU `as` and `ld` for x86-64. Compile and run the first example:
 

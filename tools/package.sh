@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 root="$tmp/$name"
 mkdir -p "$root/build" "$root/examples" "$root/bootstrap/x86_64" "$root/std" "$root/docs"
 cp mailman "$root/"
-cp README.md README.pt-BR.md README.es.md "$root/"
+cp README.md README.pt.md README.es.md "$root/"
 cp docs/*.md "$root/docs/"
 cp -R wiki "$root/"
 cp build/mailman build/stage1 build/stage2 "$root/build/"

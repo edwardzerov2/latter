@@ -1,6 +1,6 @@
 # Compilers and bootstrap
 
-**English** | [Português (Brasil)](pt-BR/Compiler-and-Bootstrap.md) | [Español](es/Compiler-and-Bootstrap.md)
+**English** | [Português](pt/Compiler-and-Bootstrap.md) | [Español](es/Compiler-and-Bootstrap.md)
 
 The current compiler is in [compiler/mailman.ltr](../compiler/mailman.ltr). The project retains an initial Assembly compiler so later versions can be rebuilt.
 

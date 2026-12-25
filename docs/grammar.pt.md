@@ -1,6 +1,6 @@
 # Gramática do bootstrap
 
-[English](grammar.md) | **Português (Brasil)** | [Español](grammar.es.md)
+[English](grammar.md) | **Português** | [Español](grammar.es.md)
 
 Esta referência descreve o que o compilador em Assembly aceita. Na EBNF abaixo, colchetes indicam opção, chaves indicam repetição, barras verticais separam alternativas e aspas delimitam terminais. Os nomes diferenciam maiúsculas e minúsculas.
 

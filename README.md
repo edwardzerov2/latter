@@ -2,7 +2,7 @@
 
 > Don't write code. Write letters.
 
-**English** | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md)
+**English** | [Português](README.pt.md) | [Español](README.es.md)
 
 Latter is an experimental programming language in which every module takes the form of a letter. The greeting identifies the module, the body contains instructions, and the signature closes the file. The grammar is designed so the compiler can interpret each sentence deterministically.
 
@@ -239,11 +239,11 @@ The launcher passes the output to GNU as and GNU ld. The resulting ELF executabl
 - [x] Write a monochrome Snake in Latter to test these features together.
 - [x] Rewrite the compiler in Latter and compile it with the Assembly version.
 - [x] Use the new compiler to rebuild its own code and run the same test suite. Retain the Assembly version to rebuild the chain from the beginning.
-- [x] Provide the README, local wiki, grammar, and introductory guide in English, Brazilian Portuguese, and Spanish.
+- [x] Provide the README, local wiki, grammar, and introductory guide in English, Portuguese, and Spanish.
 - [ ] Keep all documentation languages in sync and plan localized compiler diagnostics and CLI help.
 
 ## What is still open
 
 The `postman` package manager, external modules, other architectures, dynamic allocation, and an interface to C libraries have not been implemented. Licensing remains undecided.
 
-English is the canonical documentation language; Brazilian Portuguese and Spanish are maintained translations. Source keywords remain in English. Localized diagnostics and CLI help are planned, not yet implemented. See [documentation guidelines](docs/localization.md).
+English is the canonical documentation language; Portuguese and Spanish are maintained translations. Source keywords remain in English. Localized diagnostics and CLI help are planned, not yet implemented. See [documentation guidelines](docs/localization.md).

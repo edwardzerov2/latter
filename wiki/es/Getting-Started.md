@@ -1,6 +1,6 @@
 # Primera carta
 
-[English](../Getting-Started.md) | [Português (Brasil)](../pt-BR/Getting-Started.md) | **Español**
+[English](../Getting-Started.md) | [Português](../pt/Getting-Started.md) | **Español**
 
 Instala GNU Make, GNU `as` y `ld` para x86-64. Compila y ejecuta el primer ejemplo:
 

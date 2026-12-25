@@ -1,6 +1,6 @@
 # Bootstrap grammar
 
-**English** | [Português (Brasil)](grammar.pt-BR.md) | [Español](grammar.es.md)
+**English** | [Português](grammar.pt.md) | [Español](grammar.es.md)
 
 This reference describes what the Assembly compiler accepts. In the EBNF below, square brackets denote optional parts, braces denote repetition, vertical bars separate alternatives, and quotation marks delimit terminals. Names are case-sensitive.
 
