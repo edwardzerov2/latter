@@ -1,23 +1,27 @@
-# Referência rápida
+# Quick reference
 
-## Estrutura
+**English** | [Português (Brasil)](pt-BR/Language.md) | [Español](es/Language.md)
 
-Um módulo principal usa `Dear Main,`, seguido por definições e instruções, e termina com `Sincerely,` e uma assinatura. Funções começam com `Define` e encerram com `End.`.
+## Structure
 
-## Tipos e instruções
+A main module uses `Dear Main,`, followed by definitions and instructions, and ends with `Sincerely,` and a signature. Functions start with `Define` and end with `End.`.
 
-O tipo escalar é `Int`, inteiro assinado de 64 bits. Arrays e strings são indexáveis; `Len(nome)` retorna o tamanho. `Let` declara valores mutáveis, enquanto `Keep` declara valores que não podem ser reatribuídos.
+## Types and instructions
 
-As instruções centrais incluem `Say`, `Put`, `Return`, `If`/`Otherwise`, `While`, `Break` e `Continue`. A entrada padrão é `Ask()`; no Linux, `Ask(ms)` usa um tempo limite.
+The scalar type is `Int`, a signed 64-bit integer. Arrays and strings are indexable; `Len(name)` returns the length. `Let` declares mutable values, while `Keep` declares values that cannot be reassigned.
 
-## Expressões
+Core instructions include `Say`, `Put`, `Return`, `If`/`Otherwise`, `While`, `Break`, and `Continue`. Standard input is `Ask()`; on Linux, `Ask(ms)` uses a timeout.
 
-A linguagem oferece aritmética inteira, comparações, `And`, `Or`, `Not`, operações bit a bit (`&`, `|`, `^`, `~`) e deslocamentos (`<<`, `>>`). Consulte precedência, limites e regras de escopo em [docs/grammar.md](../docs/grammar.md).
+## Expressions
 
-## Exemplos
+The language provides integer arithmetic, comparisons, `And`, `Or`, `Not`, bitwise operators (`&`, `|`, `^`, `~`), and shifts (`<<`, `>>`). See precedence, limits, and scope rules in [docs/grammar.md](../docs/grammar.md).
 
-- [hello.ltr](../examples/hello.ltr): saída simples.
-- [bits.ltr](../examples/bits.ltr): máscaras e deslocamentos.
-- [snake.ltr](../examples/snake.ltr): arrays, funções, laço e entrada temporizada.
+## Examples
 
-Os exemplos executáveis são a referência para o comportamento; decisões da gramática ficam na documentação e nos testes.
+- [hello.ltr](../examples/hello.ltr): simple output.
+- [bits.ltr](../examples/bits.ltr): masks and shifts.
+- [snake.ltr](../examples/snake.ltr): arrays, functions, loops, and timed input.
+
+Executable examples illustrate the behavior; grammar decisions belong in the documentation and tests.
+
+[Wiki home](Home.md)

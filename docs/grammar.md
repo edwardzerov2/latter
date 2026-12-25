@@ -1,6 +1,8 @@
-# Gramática do bootstrap
+# Bootstrap grammar
 
-Esta referência descreve o que o compilador em Assembly aceita. Na EBNF abaixo, colchetes indicam opção, chaves indicam repetição, barras verticais separam alternativas e aspas delimitam terminais. Os nomes diferenciam maiúsculas e minúsculas.
+**English** | [Português (Brasil)](grammar.pt-BR.md) | [Español](grammar.es.md)
+
+This reference describes what the Assembly compiler accepts. In the EBNF below, square brackets denote optional parts, braces denote repetition, vertical bars separate alternatives, and quotation marks delimit terminals. Names are case-sensitive.
 
 ```ebnf
 letter     = "Dear" "Main" "," { import } { function } block "Sincerely" "," id "." ;
@@ -39,37 +41,37 @@ bit        = "0" | "1" ;
 hex        = digit | "a" … "f" | "A" … "F" ;
 ```
 
-## Regras léxicas
+## Lexical rules
 
-- `letterASCII` cobre A–Z e a–z. `digit` cobre 0–9. Sem prefixo, zeros à esquerda são decimais. O maior literal em qualquer base é 0x7FFFFFFFFFFFFFFF.
-- `name` é um `id` exceto Dear, Sincerely, From, import, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, Break, Continue, End, Int, Len, String, Not, And e Or. A assinatura aceita qualquer `id`.
-- `character` usa aspas simples em torno de um byte entre 32 e 126. `text` usa aspas duplas em torno de zero ou mais bytes a partir de 32, exceto aspas duplas. Não há escapes. Nem o compilador nem o programa gerado validam UTF-8.
-- Espaço, tabulação, CR e LF separam tokens. Fora de literais, `#` inicia um comentário até LF ou fim de arquivo.
-- Exceção ao terminador de `say` e `put` na gramática: quando o último byte do literal é ponto, o ponto externo pode ser omitido. Isso não se aplica a declarações.
+- `letterASCII` covers A–Z and a–z. `digit` covers 0–9. Without a prefix, leading zeros are decimal. The largest literal in any base is 0x7FFFFFFFFFFFFFFF.
+- `name` is an `id` except Dear, Sincerely, From, import, Define, Ask, Put, Say, Return, Let, Keep, If, Otherwise, While, Break, Continue, End, Int, Len, String, Not, And, and Or. The signature accepts any `id`.
+- `character` uses single quotes around a byte from 32 through 126. `text` uses double quotes around zero or more bytes of value 32 or greater, excluding double quotes. There are no escapes. Neither the compiler nor generated program validates UTF-8.
+- Space, tab, CR, and LF separate tokens. Outside literals, `#` starts a comment until LF or end of file.
+- Exception to the terminator in the grammar for `say` and `put`: when the last byte of the literal is a period, the external period may be omitted. This does not apply to declarations.
 
-## Operações bit a bit
+## Bitwise operations
 
-Em ordem crescente de precedência, `|` combina bits, `^` calcula o OU exclusivo, `&` aplica uma máscara e `<<` e `>>` deslocam bits. Esses operadores ficam acima das comparações e abaixo da soma. O complemento `~` inverte os 64 bits e tem a precedência do menos unário. Ao contrário de `And` e `Or`, os operadores binários de bits avaliam ambos os lados.
+In increasing order of precedence, `|` combines bits, `^` computes exclusive OR, `&` applies a mask, and `<<` and `>>` shift bits. These operators are above comparisons and below addition. Complement `~` inverts all 64 bits and has the precedence of unary minus. Unlike `And` and `Or`, binary bitwise operators evaluate both sides.
 
-Os deslocamentos preenchem com zeros e usam os seis bits baixos da contagem. Assim, `-1 >> 1` resulta em `0x7FFFFFFFFFFFFFFF` e `1 << 64` resulta em 1. Veja [o exemplo IPv4](../examples/bits.ltr).
+Shifts fill with zeros and use the low six bits of the count. Thus `-1 >> 1` produces `0x7FFFFFFFFFFFFFFF` and `1 << 64` produces 1. See the [IPv4 example](../examples/bits.ltr).
 
-## Resolução e execução
+## Resolution and execution
 
-Variáveis e funções têm tabelas separadas. `f(...)` busca uma função. Um nome sem parênteses busca uma variável. O inicializador é analisado antes de o nome entrar no escopo. Parâmetros e variáveis visíveis não podem ser redeclarados. Ao sair de um bloco os nomes locais deixam de existir. Uma função vê a si mesma e as funções anteriores, sem acesso às variáveis de Main.
+Variables and functions have separate tables. `f(...)` looks up a function. A name without parentheses looks up a variable. The initializer is parsed before the name enters scope. Parameters and visible variables cannot be redeclared. On leaving a block, local names cease to exist. A function sees itself and earlier functions, without access to variables in Main.
 
-Expressões produzem inteiros. A alternativa `name` em `say` permite também imprimir uma String inteira. Arrays e strings exigem índice em expressões aritméticas. `Len` requer o nome de uma dessas coleções. O tamanho de um array é literal positivo. `Keep` impede atribuição posterior ao nome ou aos seus elementos. A expressão inicial de uma constante pode depender de entrada em execução.
+Expressions produce integers. The `name` alternative in `say` also allows printing an entire String. Arrays and strings require an index in arithmetic expressions. `Len` requires the name of one of these collections. Array size is a positive literal. `Keep` prevents subsequent assignment to a name or its elements. A constant initializer may depend on runtime input.
 
-`Break.` sai do `While` mais próximo. `Continue.` volta à condição desse mesmo laço, inclusive quando a instrução aparece dentro de um `If`. Ambas são erros fora do corpo de um laço.
+`Break.` exits the nearest `While`. `Continue.` returns to that loop's condition, even inside an `If`. Both are errors outside a loop body.
 
-Operações de mesma precedência agrupam à esquerda, salvo a negação unária. Um parâmetro `Int[]` exige um nome de array mutável sem índice. O mesmo array pode aparecer mais de uma vez na chamada. As referências valem apenas durante a chamada e não podem ser retornadas. Argumentos são avaliados da esquerda para a direita. Comparações e operações lógicas retornam 0 ou 1. A negação `Not` tem a precedência do menos unário. `And` tem precedência sobre `Or`, e ambos têm precedência menor que as comparações. A avaliação em curto-circuito pula o operando direito de `And` quando o esquerdo vale zero e o de `Or` quando o esquerdo é verdadeiro. A análise de tipos continua obrigatória nos dois lados. Zero é falso. A saída normal de uma função sem retorno explícito vale 0. `Return` em Main termina o processo e o shell observa os oito bits baixos.
+Operations of equal precedence associate to the left, except unary negation. An `Int[]` parameter requires a mutable array name without an index. The same array may appear more than once in a call. References are valid only during the call and cannot be returned. Arguments are evaluated left to right. Comparisons and logical operations return 0 or 1. `Not` has the precedence of unary minus. `And` has higher precedence than `Or` and both have lower precedence than comparisons. Short-circuit evaluation skips the right operand of `And` when the left is zero, and of `Or` when the left is true. Type checking remains mandatory on both sides. Zero is false. Normal completion of a function without an explicit return yields 0. `Return` in Main terminates the process and the shell observes the low eight bits.
 
-## Casos de referência
+## Reference cases
 
-| Fonte | Resultado |
+| Source | Result |
 | --- | --- |
 | `Say 2 + 3 * 4.` | 14 |
-| `Say 3 < 4 < 5.` | Erro de sintaxe |
-| `Say "ok."` | Imprime ok. e uma quebra de linha |
-| `Let a: Int[2]. Say a[2].` | Erro de limite em execução |
-| `Keep x: Int = Ask(). x = 3.` | Erro de compilação |
-| `Let s: String = "á". Say Len(s).` | 2 se a fonte está em UTF-8 |
+| `Say 3 < 4 < 5.` | Syntax error |
+| `Say "ok."` | Prints ok. and a newline |
+| `Let a: Int[2]. Say a[2].` | Runtime bounds error |
+| `Keep x: Int = Ask(). x = 3.` | Compile error |
+| `Let s: String = "á". Say Len(s).` | 2 if the source is UTF-8 |

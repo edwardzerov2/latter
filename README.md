@@ -2,26 +2,28 @@
 
 > Don't write code. Write letters.
 
-Latter é uma proposta de linguagem de programação em que cada módulo tem a forma de uma carta. A saudação identifica o módulo, o corpo contém instruções e a assinatura encerra o arquivo. A gramática deve permitir que o compilador interprete cada frase de maneira determinística.
+**English** | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md)
 
-**Estado experimental.** A Latter compila o próprio compilador em Linux x86-64. O projeto conserva uma implementação inicial em Assembly para reconstruir tudo a partir das fontes.
+Latter is an experimental programming language in which every module takes the form of a letter. The greeting identifies the module, the body contains instructions, and the signature closes the file. The grammar is designed so the compiler can interpret each sentence deterministically.
 
-## Comece aqui
+**Experimental status.** Latter compiles its own compiler on Linux x86-64. The project retains its original Assembly implementation to rebuild the entire toolchain from source.
+
+## Start here
 
 ```sh
 make
 ./mailman run examples/hello.ltr
 ```
 
-Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](docs/grammar.md), explore a [wiki local](wiki/Home.md) ou jogue com `make snake`. Para validar o projeto inteiro, use `make test-all`.
+Write your [first letter](docs/first-letter.md), consult the [grammar](docs/grammar.md), explore the [local wiki](wiki/Home.md), or play with `make snake`. To validate the entire project, run `make test-all`.
 
-Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
+Run `./mailman run examples/bits.ltr` to extract the version and length of an IPv4 header using bit masks and shifts.
 
 ## Latter OS
 
-O sistema operacional experimental e suas ferramentas de imagem USB ficam no repositório [Letter OS](https://github.com/edwardzerov2/letter-os). O compilador escrito em Latter mantém o alvo `Dear Kernel,` usado por esse projeto para emitir Assembly; a montagem e a ligação do kernel são feitas no repositório do sistema. Aqui, `mailman build` e `mailman run` geram executáveis nativos Linux.
+The experimental operating system and its USB image tools live in [Letter OS](https://github.com/edwardzerov2/letter-os). The compiler written in Latter retains the `Dear Kernel,` target used by that project to emit Assembly; assembling and linking the kernel take place in the system repository. Here, `mailman build` and `mailman run` produce native Linux executables.
 
-## Reproduzir o bootstrap
+## Reproduce the bootstrap
 
 ```sh
 make verify
@@ -29,45 +31,45 @@ LATTER_STAGE=2 ./mailman run examples/message.ltr
 LATTER_STAGE=2 make snake
 ```
 
-`make verify` usa Python 3 nos testes de comparação e do Snake. Para reconstruir e comparar apenas os compiladores, use `make bootstrap` sem Python.
+`make verify` uses Python 3 for the comparison and Snake tests. To rebuild and compare just the compilers, run `make bootstrap` without Python.
 
-| Geração | Construída por | Fonte |
+| Generation | Built by | Source |
 | --- | --- | --- |
-| 0 · build/mailman | GNU as e ld | [Assembly](bootstrap/x86_64/mailman.s) |
-| 1 · build/stage1 | Geração 0 | [Latter](compiler/mailman.ltr) |
-| 2 · build/stage2 | Geração 1 | O mesmo arquivo Latter |
-| 3 · build/stage3 | Geração 2 | O mesmo arquivo Latter |
+| 0 · build/mailman | GNU as and ld | [Assembly](bootstrap/x86_64/mailman.s) |
+| 1 · build/stage1 | Generation 0 | [Latter](compiler/mailman.ltr) |
+| 2 · build/stage2 | Generation 1 | The same Latter file |
+| 3 · build/stage3 | Generation 2 | The same Latter file |
 
-O teste compara byte a byte tanto o Assembly gerado quanto os executáveis das gerações 2 e 3. Em seguida, roda a mesma suíte nas gerações 0 e 2 e uma partida completa com a geração 2. A igualdade vale para a mesma cadeia de ferramentas. Cada geração ainda utiliza o GNU as, o linker e o suporte de execução em Assembly.
+The test compares both generated Assembly and executables from generations 2 and 3 byte for byte. It then runs the same test suite on generations 0 and 2 and a complete game with generation 2. Equality holds for the same toolchain. Each generation still uses GNU as, the linker, and the Assembly runtime.
 
-O lançador `./mailman` usa a geração 0 por padrão. Selecione outra com `LATTER_STAGE=1`, `2` ou `3` depois de executar o bootstrap. Os compiladores leem stdin e emitem Assembly em stdout. A partir da geração 1, esse Assembly inclui arquivos relativos à raiz do projeto. Prefira o lançador, que descarta a saída parcial quando a análise falha.
+The `./mailman` launcher uses generation 0 by default. Select another generation with `LATTER_STAGE=1`, `2`, or `3` after bootstrapping. The compilers read stdin and emit Assembly to stdout. From generation 1 onward, the Assembly includes files relative to the project root. Prefer the launcher, which discards partial output when parsing fails.
 
-| Limite | Geração 0 | Gerações 1 a 3 |
+| Limit | Generation 0 | Generations 1–3 |
 | --- | ---: | ---: |
-| Fonte em bytes | 65.536 | 57.343 |
-| Funções | 256 | 250 |
-| Parâmetros por função | 256 | 10 |
-| Símbolos locais visíveis, incluindo parâmetros | 256 | 256 |
-| Profundidade | 256 combinados | 128 por categoria de expressão ou bloco |
+| Source bytes | 65,536 | 57,343 |
+| Functions | 256 | 250 |
+| Parameters per function | 256 | 10 |
+| Visible local symbols, including parameters | 256 | 256 |
+| Depth | 256 combined | 128 per expression or block category |
 
-As implementações usam convenções internas diferentes para arrays e emitem diagnósticos diferentes. Programas devem ser compilados integralmente com uma delas. No compilador em Latter, a entrada grande demais produz status 2 e erros de análise produzem 1.
+The implementations use different internal array conventions and emit different diagnostics. Compile any program entirely with one of them. In the Latter compiler, oversized input produces exit status 2 and parsing errors produce status 1.
 
-### Testes adicionais
+### Additional tests
 
-`make test-all` executa a verificação do bootstrap, os exemplos, a comparação entre implementações, o teste do pacote portátil e o teste de terminal. Requer Python 3 com asserções habilitadas, acesso a pseudoterminais Linux, GNU tar e gzip.
+`make test-all` verifies the bootstrap, examples, parity, portable package, and terminal. It requires Python 3 with assertions enabled, access to Linux pseudoterminals, GNU tar, and gzip.
 
-- `make test-parity` verifica 2.059 expressões com um cálculo de referência para inteiros de 64 bits. Depois compara a aceitação de 1.800 variações dos exemplos. As fontes modificadas passam apenas pela análise e geração de Assembly. Uma decisão igual entre compiladores não prova que a gramática esteja correta.
-- `make test-terminal` abre um pseudoterminal isolado e verifica se o Snake avança sozinho e restaura as configurações ao sair por Q e Ctrl+C.
+- `make test-parity` checks 2,059 expressions against a reference calculation for 64-bit integers and compares acceptance of 1,800 variations of the examples. Modified sources are only parsed and used to generate Assembly. Agreement between compilers does not prove the grammar correct.
+- `make test-terminal` opens an isolated pseudoterminal and verifies that Snake advances on its own and restores settings when exiting with Q or Ctrl+C.
 
-## Snake monocromático
+## Monochrome Snake
 
-Execute `make snake` em um terminal Linux com suporte a ANSI (mínimo recomendado de 24 colunas por 18 linhas). Use **W A S D** para mover e **Q** para sair. A cabeça é `@`, o corpo é `o` e a fruta é `*`. Cada tecla avança um turno. Sem entrada, a cobra anda a cada 180 ms. A partida termina ao bater na parede, atingir o próprio corpo ou ocupar as 200 células.
+Run `make snake` in an ANSI-capable Linux terminal (recommended minimum: 24 columns by 18 rows). Use **W A S D** to move and **Q** to quit. The head is `@`, the body is `o`, and fruit is `*`. Each key advances one turn. Without input, the snake advances every 180 ms. The game ends when it hits a wall, hits itself, or occupies all 200 cells.
 
-A lógica, a leitura de teclas e o desenho estão em [examples/snake.ltr](examples/snake.ltr). O lançador em shell configura o terminal e restaura suas opções ao sair. O gerador de frutas usa uma semente fixa para permitir partidas reproduzíveis. O teste opcional `make test-snake` usa Python 3 para dirigir a cobra por todas as células até obter 197 pontos.
+The logic, keyboard input, and rendering are in [examples/snake.ltr](examples/snake.ltr). The shell launcher configures the terminal and restores its settings on exit. The fruit generator uses a fixed seed for reproducible games. The optional `make test-snake` uses Python 3 to guide the snake through every cell until it scores 197 points.
 
-## Como testar
+## How to test
 
-Requisitos: GNU Make, GNU binutils (`as` e `ld`), shell POSIX, GNU coreutils e diff. O bootstrap inicial e o suporte de execução usam Assembly x86-64 com sintaxe Intel. O script `mailman` coordena o compilador, o montador e o linker.
+Requirements: GNU Make, GNU binutils (`as` and `ld`), a POSIX shell, GNU coreutils, and diff. The original bootstrap and runtime use x86-64 Assembly with Intel syntax. The `mailman` script coordinates the compiler, assembler, and linker.
 
 ```sh
 make test
@@ -78,11 +80,11 @@ make test
 ./build/count
 ```
 
-O último exemplo imprime `Starting.`, seguido de 1, 4, 9 e 16 em linhas separadas. Para evitar sobrescrita, escolha um destino novo em cada build.
+The last example prints `Starting.` followed by 1, 4, 9, and 16 on separate lines. Choose a new output path for every build to avoid overwriting a file.
 
-### Pacote portátil para Linux x86-64
+### Portable Linux x86-64 package
 
-`make test-package` executa o bootstrap, prepara um arquivo tar.gz e testa os quatro compiladores a partir de uma pasta temporária. A geração do pacote requer GNU tar e gzip. Para usar o pacote, mantenha os diretórios juntos, com `as` e `ld` instalados. O lançador aceita links simbólicos.
+`make test-package` bootstraps the compiler, prepares a tar.gz archive, and tests all four compiler generations from a temporary directory. Packaging requires GNU tar and gzip. To use the package, keep the directories together and ensure `as` and `ld` are installed. The launcher supports symbolic links.
 
 ```sh
 make test-package
@@ -95,11 +97,11 @@ LATTER_STAGE=2 ./mailman run examples/math.ltr
 ./examples/play-snake
 ```
 
-A pasta extraída contém executáveis e os arquivos necessários para usá-los. Para recompilar a linguagem, use o repositório. Os testes do pacote também verificam nomes de arquivo com espaços e recusam substituir um arquivo de destino existente.
+The extracted directory contains executables and the files needed to use them. To rebuild the language, use the repository. The package tests also check filenames containing spaces and refuse to replace existing output files.
 
-### Diagnósticos
+### Diagnostics
 
-`./mailman check carta.ltr` verifica a fonte sem criar executável. Ao encontrar um erro, o lançador retorna um status diferente de zero e imprime a posição em stderr.
+`./mailman check carta.ltr` checks source without creating an executable. On error, the launcher returns a nonzero status and prints the position to stderr. Diagnostics currently use Portuguese:
 
 ```text
 mailman:2:20: esperado Int, recebido String
@@ -108,23 +110,23 @@ mailman:2:20: esperado Int, recebido String
    |                    ^
 ```
 
-As colunas contam bytes a partir de 1. A prévia substitui bytes fora do ASCII imprimível por `?` para alinhar o indicador. Linhas longas são recortadas perto da posição do erro.
+Columns count bytes starting at 1. The preview replaces bytes outside printable ASCII with `?` to align the indicator. Long lines are cropped around the error location.
 
-### Subconjunto implementado
+### Implemented subset
 
-- Entrada `Dear Main,` e encerramento `Sincerely, Nome.`. A assinatura aceita um identificador ASCII e não altera o executável.
-- `Say` imprime uma expressão inteira ou um texto literal com quebra de linha. Não há escapes. Se o texto acaba em ponto, o terminador externo é opcional.
-- `Let x: Int = 1.`, atribuição, escopo de bloco sem sombreamento, `If`, `Otherwise`, `While`, `End` e `Return`. Zero é falso. Sem retorno explícito, o processo termina com zero.
-- Parênteses, menos unário, multiplicação, divisão e resto (`%` com o sinal do dividendo), soma e subtração, depois uma comparação opcional (`== != < <= > >=`). Comparações produzem 0 ou 1.
-- `Not`, `And` e `Or` produzem 0 ou 1. O curto-circuito de `And` permite escrever `While j > 0 And items[j-1] > value,` sem acessar a posição -1. Veja [sort.ltr](examples/sort.ltr).
-- Inteiros de 64 bits com sinal e aritmética modular. Literais decimais até 9223372036854775807. A divisão trunca em direção a zero. Divisão por zero encerra o programa com status 2.
-- Na geração 0, limites de 64 KiB de fonte, 256 variáveis simultâneas e 256 níveis combinados de blocos e expressões unárias. Erros indicam linha e coluna em bytes, iniciando em 1.
+- Entry `Dear Main,` and closing `Sincerely, Name.`. The signature accepts an ASCII identifier and has no effect on the executable.
+- `Say` prints an integer expression or literal text followed by a newline. There are no escapes. If the text ends in a period, the external terminator is optional.
+- `Let x: Int = 1.`, assignment, block scope without shadowing, `If`, `Otherwise`, `While`, `End`, and `Return`. Zero is false. Without an explicit return, the process exits with zero.
+- Parentheses, unary minus, multiplication, division and remainder (`%` with the sign of the dividend), addition and subtraction, then an optional comparison (`== != < <= > >=`). Comparisons produce 0 or 1.
+- `Not`, `And`, and `Or` produce 0 or 1. Short-circuiting `And` lets you write `While j > 0 And items[j-1] > value,` without accessing index -1. See [sort.ltr](examples/sort.ltr).
+- Signed 64-bit integers and modular arithmetic. Decimal literals up to 9223372036854775807. Division truncates toward zero. Division by zero terminates the program with status 2.
+- Generation 0 limits: 64 KiB of source, 256 simultaneous variables, and 256 combined levels of blocks and unary expressions. Errors report line and byte column, starting at 1.
 
-O compilador lê a fonte pela entrada padrão e emite Assembly pela saída padrão em uma passagem. `check` valida a fonte sem montar o resultado. A implementação atual usa análise descendente recursiva e geração direta, sem AST separada. O mecanismo de importação atual reconhece apenas a biblioteca Math.
+The compiler reads source from standard input and emits Assembly to standard output in one pass. `check` validates source without assembling the result. The current implementation uses recursive descent and direct code generation, without a separate AST. The import mechanism currently recognizes only the Math library.
 
-Comentários começam com `#` e vão até a quebra de linha. Aspas simples representam um byte ASCII imprimível, como `Put 'A'.` ou `If key == 'w',`. Aspas duplas delimitam texto para `Say` ou `Put`. O segundo escreve um literal sem acrescentar quebra de linha.
+Comments start with `#` and end at the newline. Single quotes denote a printable ASCII byte, as in `Put 'A'.` or `If key == 'w',`. Double quotes delimit text for `Say` or `Put`. The latter writes a literal without appending a newline.
 
-## Texto e constantes
+## Text and constants
 
 ```text
 Keep greeting: String = "Dear Developer,".
@@ -136,19 +138,19 @@ Say greeting.
 Say message.
 ```
 
-Execute `./mailman run examples/message.ltr`. Uma String tem comprimento fixo e é inicializada com um literal. Cada posição guarda um byte. Atribuições preservam os oito bits inferiores. `Len` conta bytes de texto ou elementos de array. Por exemplo, `"á"` em UTF-8 ocupa dois bytes. Alterar somente um deles pode invalidar o caractere. `Keep` impede reatribuição e escrita nos elementos.
+Run `./mailman run examples/message.ltr`. A String has a fixed length and is initialized with a literal. Each position holds one byte. Assignments retain the low eight bits. `Len` counts text bytes or array elements. For example, `"á"` occupies two bytes in UTF-8. Changing just one byte can invalidate the character. `Keep` prevents reassignment and writes to elements.
 
-Consulte a [gramática do compilador](docs/grammar.md) para regras léxicas, precedência e escopo.
+See the [compiler grammar](docs/grammar.md) for lexical rules, precedence, and scope.
 
-## Arrays e entrada de dados
+## Arrays and data input
 
-`Let cells: Int[16].` reserva 16 inteiros locais, zerados a cada execução da declaração. O tamanho é um literal decimal positivo. Os índices vão de 0 a 15. Tanto `cells[i] = 42.` quanto `Say cells[i].` verificam os limites em execução. Índice inválido encerra o processo com status 3. Cada chamada reserva até 512 KiB para dados locais, além dos metadados internos. Cada inteiro ocupa oito bytes. Strings usam o tamanho em bytes mais uma quebra de linha interna, arredondado para múltiplo de oito. O parâmetro `items: Int[]` recebe uma referência mutável ao array e seu comprimento. O chamador passa um nome de array declarado com `Let`. Escritas alteram o original e os índices continuam verificados. Veja [ordenação por inserção](examples/sort.ltr).
+`Let cells: Int[16].` allocates 16 local integers, zeroed each time the declaration executes. The size is a positive decimal literal. Indices run from 0 to 15. Both `cells[i] = 42.` and `Say cells[i].` check bounds at runtime. An invalid index terminates the process with status 3. Each call allocates up to 512 KiB for local data, plus internal metadata. Each integer takes eight bytes. Strings use their byte length plus an internal newline, rounded to a multiple of eight. The parameter `items: Int[]` receives a mutable reference to the array and its length. The caller passes an array name declared with `Let`. Writes change the original array, and indices remain checked. See [insertion sort](examples/sort.ltr).
 
-- `Ask()` espera um byte de stdin (0 a 255) ou devolve -1 no fim da entrada. A leitura busca até 4096 bytes por vez. Bytes já lidos ficam disponíveis para as próximas chamadas no mesmo processo, inclusive `Ask(0)`. Evite compartilhar a mesma entrada com outro leitor, pois o programa pode antecipar bytes que ainda não consumiu.
-- `Ask(ms)` usa poll do Linux e devolve -2 se o tempo acabar. Aceita de 0 a 2147483647 ms ou -1 para espera indefinida. Em um terminal no modo padrão, a entrada só fica disponível após Enter.
-- `Put valor.` escreve os 8 bits inferiores sem quebra de linha. Para inverter até 256 bytes ASCII, execute `printf 'Latter' | ./mailman run examples/reverse.ltr`. O exemplo usa `Break` para parar em LF e `Continue` para ignorar CR. Ele inverte bytes, o que pode separar caracteres UTF-8.
+- `Ask()` waits for one byte from stdin (0 to 255), or returns -1 at end of input. Reading fetches up to 4096 bytes at a time. Buffered bytes remain available to subsequent calls in the same process, including `Ask(0)`. Avoid sharing the same input with another reader, since the program may read ahead.
+- `Ask(ms)` uses Linux poll and returns -2 on timeout. It accepts 0 to 2147483647 ms, or -1 to wait indefinitely. In a terminal in its default mode, input is only available after Enter.
+- `Put value.` writes the low eight bits without a newline. To reverse up to 256 ASCII bytes, run `printf 'Latter' | ./mailman run examples/reverse.ltr`. The example uses `Break` to stop at LF and `Continue` to ignore CR. It reverses bytes, which can split UTF-8 characters.
 
-## Uma primeira carta
+## A first letter
 
 ```text
 Dear Main,
@@ -160,17 +162,17 @@ Sincerely,
     Developer.
 ```
 
-O primeiro teste de ponta a ponta consiste em compilar essa carta em Linux x86-64, executar o binário, conferir a mensagem e verificar o código de saída zero. O ponto dentro das aspas faz parte da mensagem e também permite omitir o terminador externo.
+The first end-to-end test compiles this letter on Linux x86-64, executes the binary, checks its message, and verifies exit status zero. The period within the quotes is part of the message and also allows the external terminator to be omitted.
 
-## Funções e recursão
+## Functions and recursion
 
-Declare as funções logo após a saudação, antes das instruções de Main. Cada função pode receber inteiros por valor e arrays de inteiros por referência. O retorno é um `Int`. Os argumentos são avaliados da esquerda para a direita. Uma função que chega ao fim sem executar `Return` devolve zero.
+Declare functions after the greeting and before the instructions in Main. Each function may receive integers by value and integer arrays by reference. Its return type is `Int`. Arguments are evaluated from left to right. A function that reaches its end without executing `Return` returns zero.
 
-O compilador conhece a assinatura antes de ler o corpo. Assim, uma função pode chamar a si mesma ou qualquer função anterior. Chamadas a funções declaradas depois, recursão mútua e definições aninhadas ainda não são aceitas. Os limites de cada geração estão na tabela acima.
+The compiler knows the signature before reading the body. A function can therefore call itself or any earlier function. Calls to later declarations, mutual recursion, and nested definitions are not yet supported. The limits of each generation appear in the table above.
 
-Cada chamada tem suas próprias variáveis locais na pilha. A convenção interna coloca os argumentos na pilha e o resultado em RAX. O limite de recursão em execução depende da pilha disponível no sistema. O compilador não detecta recursão infinita.
+Each call has its own local variables on the stack. The internal convention places arguments on the stack and returns the result in RAX. The runtime recursion limit depends on the system's available stack. The compiler does not detect infinite recursion.
 
-Execute `./mailman run examples/factorial.ltr` para calcular 10! (3628800) ou `./mailman run examples/add.ltr` para executar esta carta.
+Run `./mailman run examples/factorial.ltr` to calculate 10! (3628800), or `./mailman run examples/add.ltr` to execute this letter.
 
 ```text
 Dear Main,
@@ -195,9 +197,9 @@ Sincerely,
     Developer.
 ```
 
-## Biblioteca Math e vocabulário
+## Math library and vocabulary
 
-Após a saudação e antes de qualquer definição, use uma linha de importação por função. O módulo [Math](std/math.s) fornece três operações de inteiros.
+After the greeting and before any definition, use one import line per function. The [Math](std/math.s) module provides three integer operations.
 
 ```text
 From Math, import Sqrt.
@@ -205,39 +207,43 @@ From Math, import Min.
 From Math, import Max.
 ```
 
-`Sqrt(15)` devolve 3, a parte inteira da raiz. Entrada negativa encerra o processo com status 4. `Min(a,b)` e `Max(a,b)` comparam dois inteiros com sinal. Somente os nomes importados ficam visíveis. Não há carregamento de módulos externos. Execute `./mailman run examples/math.ltr` para testar.
+`Sqrt(15)` returns 3, the integer part of the square root. Negative input terminates the process with status 4. `Min(a,b)` and `Max(a,b)` compare two signed integers. Only imported names are visible. External module loading is not implemented. Run `./mailman run examples/math.ltr` to test.
 
-| Construção | Função |
+| Construct | Purpose |
 | --- | --- |
-| `Dear` e `Sincerely` | Abrir e fechar o módulo |
-| `Let` e `Keep` | Declarar uma variável e uma constante |
-| `Define` e `Return` | Definir uma função e devolver um valor |
-| `If`, `Otherwise`, `While` e `End` | Controlar o fluxo e fechar blocos |
-| `Break` e `Continue` | Sair do laço mais próximo ou voltar à sua condição |
-| `Say` e `Ask` | Escrever e ler dados |
-| `From Math, import Sqrt.` | Importar uma função |
+| `Dear` and `Sincerely` | Open and close a module |
+| `Let` and `Keep` | Declare a variable and a constant |
+| `Define` and `Return` | Define a function and return a value |
+| `If`, `Otherwise`, `While`, and `End` | Control flow and close blocks |
+| `Break` and `Continue` | Exit the nearest loop or return to its condition |
+| `Say` and `Ask` | Write and read data |
+| `From Math, import Sqrt.` | Import a function |
 
-A proposta combina programação imperativa e procedural com tipagem estática. O compilador consegue rejeitar `Let number: Int = "Hello".` e mostrar onde o tipo recebido difere do esperado.
+The language combines imperative and procedural programming with static typing. The compiler can reject `Let number: Int = "Hello".` and show where the received type differs from the expected type.
 
-Além de `Int`, arrays de inteiros e `String`, os tipos candidatos são `UInt`, `Float`, `Bool`, `Char`, `Byte`, `Void` e `Ptr`. Estruturas e enumerações vêm depois. A largura dos tipos, as regras de conversão, a mutabilidade e a segurança de ponteiros ainda precisam de especificação.
+Besides `Int`, integer arrays, and `String`, candidate types include `UInt`, `Float`, `Bool`, `Char`, `Byte`, `Void`, and `Ptr`. Structures and enumerations come later. Type widths, conversion rules, mutability, and pointer safety still need to be specified.
 
-## Compilador — mailman
+## Compiler: mailman
 
-A primeira geração do compilador usa Assembly x86-64 em sintaxe Intel. A segunda implementação é escrita em Latter. Ambas leem bytes da entrada padrão, reconhecem as instruções por descida recursiva e emitem Assembly durante a análise. Cada uma tem sua própria tabela de símbolos. Nenhuma delas mantém uma árvore sintática completa.
+The first compiler generation uses x86-64 Assembly in Intel syntax. The second implementation is written in Latter. Both read bytes from standard input, recognize instructions using recursive descent, and emit Assembly during parsing. Each has its own symbol table. Neither maintains a complete syntax tree.
 
-O lançador passa a saída para GNU as e GNU ld. O resultado é um executável ELF que faz chamadas de sistema diretamente ao kernel Linux. As funções em Latter usam uma convenção própria, com argumentos na pilha e retorno em RAX. Essa convenção interna não oferece interoperabilidade direta com bibliotecas C.
+The launcher passes the output to GNU as and GNU ld. The resulting ELF executable makes system calls directly to the Linux kernel. Latter functions use their own calling convention, with arguments on the stack and return values in RAX. This internal convention does not provide direct interoperability with C libraries.
 
-## Marcos
+## Milestones
 
-- [x] Especificar a gramática mínima e criar casos de teste válidos e inválidos.
-- [x] Compilar a primeira carta com `Say` e `Return`.
-- [x] Implementar aritmética inteira, variáveis, condicionais e laços.
-- [x] Implementar funções de inteiros e recursão direta.
-- [x] Adicionar arrays, entrada com tempo de espera e saída de terminal.
-- [x] Escrever um Snake monocromático em Latter para testar esses recursos em conjunto.
-- [x] Reescrever o compilador em Latter e compilá-lo com a versão em Assembly.
-- [x] Usar o novo compilador para recompilar seu próprio código e executar a mesma suíte de testes. Preservar a versão em Assembly para reconstruir a cadeia desde o início.
+- [x] Specify the minimal grammar and create valid and invalid test cases.
+- [x] Compile the first letter with `Say` and `Return`.
+- [x] Implement integer arithmetic, variables, conditionals, and loops.
+- [x] Implement integer functions and direct recursion.
+- [x] Add arrays, timed input, and terminal output.
+- [x] Write a monochrome Snake in Latter to test these features together.
+- [x] Rewrite the compiler in Latter and compile it with the Assembly version.
+- [x] Use the new compiler to rebuild its own code and run the same test suite. Retain the Assembly version to rebuild the chain from the beginning.
+- [x] Provide the README, local wiki, grammar, and introductory guide in English, Brazilian Portuguese, and Spanish.
+- [ ] Keep all documentation languages in sync and plan localized compiler diagnostics and CLI help.
 
-## O que ainda está em aberto
+## What is still open
 
-O gerenciador de pacotes `postman`, módulos externos, outras arquiteturas, alocação dinâmica e uma interface para bibliotecas C ainda não foram implementados. A escolha da licença permanece em aberto.
+The `postman` package manager, external modules, other architectures, dynamic allocation, and an interface to C libraries have not been implemented. Licensing remains undecided.
+
+English is the canonical documentation language; Brazilian Portuguese and Spanish are maintained translations. Source keywords remain in English. Localized diagnostics and CLI help are planned, not yet implemented. See [documentation guidelines](docs/localization.md).

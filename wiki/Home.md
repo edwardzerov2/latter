@@ -1,10 +1,12 @@
-# Wiki da Latter
+# Latter wiki
 
-Latter trata módulos como cartas: uma saudação, um corpo de instruções e uma assinatura.
+**English** | [Português (Brasil)](pt-BR/Home.md) | [Español](es/Home.md)
 
-- [Primeira carta](Getting-Started.md)
-- [Referência da linguagem](Language.md)
-- [Compiladores e bootstrap](Compiler-and-Bootstrap.md)
-- [Letter OS (projeto separado)](https://github.com/edwardzerov2/letter-os)
+Latter treats modules as letters: a greeting, a body of instructions, and a signature.
 
-Esta wiki acompanha o código do repositório. As páginas devem descrever comportamento implementado e apontar para os testes que o verificam.
+- [First letter](Getting-Started.md)
+- [Language reference](Language.md)
+- [Compilers and bootstrap](Compiler-and-Bootstrap.md)
+- [Letter OS (separate project)](https://github.com/edwardzerov2/letter-os)
+
+This wiki is versioned alongside the source code. Pages should describe implemented behavior and point to the tests that verify it. See the [localization guidelines](../docs/localization.md) for maintaining translations.

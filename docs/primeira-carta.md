@@ -1,5 +1,7 @@
 # Sua primeira carta
 
+[English](first-letter.md) | **Português (Brasil)** | [Español](primera-carta.es.md)
+
 Este guia usa Linux x86-64. Os comandos partem da raiz do repositório. No Arch, confira se você já tem as ferramentas básicas com `command -v make as ld`. Os comandos vêm de `make` e `binutils`. Para executar a verificação completa, tenha também Python 3, tar e gzip.
 
 ## 1. Compile o Mailman
@@ -124,4 +126,4 @@ Abra `build/carta.s` e procure `call read_byte`. É a chamada gerada por `Ask()`
 
 Para comparar a geração inicial com o compilador escrito em Latter, rode `make bootstrap` e depois `printf 'ssns\n' | LATTER_STAGE=2 ./mailman run carta.ltr`. A saída deve ser a mesma.
 
-Veja também a [gramática](grammar.md) e o [Snake](../examples/snake.ltr), que usa `Ask(180)` para continuar avançando enquanto aguarda uma tecla.
+Veja também a [gramática](grammar.pt-BR.md) e o [Snake](../examples/snake.ltr), que usa `Ask(180)` para continuar avançando enquanto aguarda uma tecla.

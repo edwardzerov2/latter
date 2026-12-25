@@ -1,14 +1,18 @@
-# Compiladores e bootstrap
+# Compilers and bootstrap
 
-O compilador atual está em [compiler/mailman.ltr](../compiler/mailman.ltr). O projeto mantém um compilador inicial em Assembly para poder reconstruir versões posteriores.
+**English** | [Português (Brasil)](pt-BR/Compiler-and-Bootstrap.md) | [Español](es/Compiler-and-Bootstrap.md)
 
-| Geração | Implementação | Papel |
+The current compiler is in [compiler/mailman.ltr](../compiler/mailman.ltr). The project retains an initial Assembly compiler so later versions can be rebuilt.
+
+| Generation | Implementation | Role |
 | --- | --- | --- |
-| 0 | Assembly x86-64 | Bootstrap inicial |
-| 1 | Latter compilada pela geração 0 | Primeiro compilador self-hosted |
-| 2 | Latter compilada pela geração 1 | Verifica reprodutibilidade |
-| 3 | Latter compilada pela geração 2 | Confirma estabilidade da cadeia |
+| 0 | x86-64 Assembly | Initial bootstrap |
+| 1 | Latter compiled by generation 0 | First self-hosted compiler |
+| 2 | Latter compiled by generation 1 | Verifies reproducibility |
+| 3 | Latter compiled by generation 2 | Confirms stability of the chain |
 
-`make verify` reconstrói e compara gerações. `make test-all` também verifica exemplos, paridade, terminal e pacote. Uma mudança de sintaxe ou semântica deve atualizar gramática, testes das gerações aplicáveis e exemplos quando fizer sentido.
+`make verify` rebuilds and compares generations. `make test-all` also verifies examples, parity, terminal, and package. A syntax or semantics change should update the grammar, tests for applicable generations, and examples when appropriate.
 
-O alvo `Dear Kernel,` do compilador escrito em Latter emite Assembly para o runtime freestanding do [Letter OS](https://github.com/edwardzerov2/letter-os). Use `mailman emit` com `LATTER_STAGE=1` (ou superior); o projeto do sistema é responsável pela montagem e ligação. Na plataforma Linux, `Ask()` espera a entrada e `Ask(ms)` usa um tempo limite.
+The `Dear Kernel,` target of the compiler written in Latter emits Assembly for the freestanding runtime of [Letter OS](https://github.com/edwardzerov2/letter-os). Use `mailman emit` with `LATTER_STAGE=1` (or later); the system repository is responsible for assembly and linking. On Linux, `Ask()` waits for input and `Ask(ms)` uses a timeout.
+
+[Wiki home](Home.md)
