@@ -1,0 +1,30 @@
+Dear Main,
+    From Math, import Sqrt.
+    Define Fill(a: Int[], n: Int): Int,
+        Let i: Int = 0.
+        While i < n,
+            If i % 2 == 0 And Not (i == 5),
+                a[i] = Sqrt(i*i).
+            Otherwise,
+                a[i] = -1.
+            End.
+            i = i + 1.
+            If i >= n, Break. End.
+            Continue.
+        End.
+        Return Len(a).
+    End.
+    Let a: Int[0x4].
+    Keep message: String = "UTF-8: olá.".
+    Say "period inside # literal."
+    Put "."
+    Say "external period".
+    Say message.
+    Say Fill(a, 0b100).
+    Say a[0] + 3 * 4 << 2 & 255 ^ 1 | 0.
+    Say 0 Or 1 And 2 < 3.
+    Say ~-1.
+    Say '#'.
+    Say '''.
+    # Comments on their own line.
+Sincerely, End.

@@ -1,0 +1,148 @@
+==================
+Letter, statements, scopes and precedence
+==================
+Dear Main,
+    From Math, import Max.
+    Define F(x: Int, a: Int[]): Int,
+        While x > 0,
+            If x == 2 Or x == 3 And x != 4,
+                a[0] = x + 2*3.
+            Otherwise,
+                Break.
+            End.
+            x = x-1.
+            Continue.
+        End.
+        Return Len(a).
+    End.
+    Let items: Int[2].
+    Keep message: String = "hello.".
+    Say message.
+    Say "ok."
+    Put ".".
+    Say F(2, items).
+Sincerely, Developer.
+---
+
+(source_file
+  (greeting
+    (target))
+  (import_statement
+    (module_name)
+    (identifier))
+  (function_definition
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (int_type))
+      (parameter
+        (identifier)
+        (reference_type
+          (int_type))))
+    (int_type)
+    (block
+      (while_statement
+        (comparison_expression
+          (identifier)
+          (number))
+        (block
+          (if_statement
+            (or_expression
+              (comparison_expression
+                (identifier)
+                (number))
+              (and_expression
+                (comparison_expression
+                  (identifier)
+                  (number))
+                (comparison_expression
+                  (identifier)
+                  (number))))
+            (block
+              (assignment
+                (index_expression
+                  (identifier)
+                  (number))
+                (sum_expression
+                  (identifier)
+                  (product_expression
+                    (number)
+                    (number)))))
+            (otherwise_clause
+              (block
+                (jump_statement)))
+            (end))
+          (assignment
+            (identifier)
+            (sum_expression
+              (identifier)
+              (number)))
+          (jump_statement))
+        (end))
+      (return_statement
+        (len_expression
+          (identifier))))
+    (end))
+  (block
+    (declaration
+      (identifier)
+      (array_type
+        (int_type)
+        (number)))
+    (declaration
+      (identifier)
+      (string_type)
+      (period_string))
+    (say_statement
+      (identifier))
+    (say_statement
+      (period_string))
+    (put_statement
+      (period_string))
+    (say_statement
+      (call_expression
+        (identifier)
+        (argument_list
+          (number)
+          (identifier)))))
+  (signature
+    (identifier)))
+
+==================
+Kernel, comments and literal spelling
+==================
+Dear Kernel,
+    # comment
+    Say Ask(12).
+    Say Native().
+    Say ~-1 >> 0x1.
+    Say 0b100.
+    Say '#'.
+Sincerely, Author.
+---
+
+(source_file
+  (greeting
+    (target))
+  (comment)
+  (block
+    (say_statement
+      (ask_expression
+        (number)))
+    (say_statement
+      (call_expression
+        (identifier)
+        (argument_list)))
+    (say_statement
+      (shift_expression
+        (unary_expression
+          (unary_expression
+            (number)))
+        (number)))
+    (say_statement
+      (number))
+    (say_statement
+      (character)))
+  (signature
+    (identifier)))

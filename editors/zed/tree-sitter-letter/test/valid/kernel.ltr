@@ -1,0 +1,5 @@
+Dear Kernel,
+    Say Native().
+    Say Ask(180).
+    Return 0.
+Sincerely, Developer.

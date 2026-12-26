@@ -1,0 +1,18 @@
+{
+  "grammars": [
+    {
+      "name": "letter",
+      "camelcase": "Letter",
+      "title": "Letter (Latter)",
+      "scope": "source.letter",
+      "path": ".",
+      "file-types": ["ltr"]
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "description": "Tree-sitter grammar for the Letter programming language",
+    "links": {"repository": "https://github.com/edwardzerov2/letter"}
+  },
+  "bindings": {"c": true}
+}
