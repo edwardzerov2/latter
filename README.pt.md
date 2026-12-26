@@ -19,6 +19,10 @@ Escreva sua [primeira carta](docs/primeira-carta.md), consulte a [gramática](do
 
 Execute `./mailman run examples/bits.ltr` para extrair a versão e o tamanho do cabeçalho IPv4 usando máscaras binárias e deslocamentos.
 
+## Editor Zed
+
+[Instale a extensão Letter para Zed](https://github.com/edwardzerov2/letter/blob/main/editors/zed/README.pt.md) para destaque de sintaxe, snippets e tarefas Mailman.
+
 ## Latter OS
 
 O sistema operacional experimental e suas ferramentas de imagem USB ficam no repositório [Letter OS](https://github.com/edwardzerov2/letter-os). O compilador escrito em Latter mantém o alvo `Dear Kernel,` usado por esse projeto para emitir Assembly; a montagem e a ligação do kernel são feitas no repositório do sistema. Aqui, `mailman build` e `mailman run` geram executáveis nativos Linux.

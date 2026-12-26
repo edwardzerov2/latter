@@ -1,0 +1,82 @@
+[
+  {
+    "label": "Letter: Check current file",
+    "command": "./mailman",
+    "args": [
+      "check",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "tags": [
+      "letter-main"
+    ],
+    "save": "current"
+  },
+  {
+    "label": "Letter: Run current file",
+    "command": "./mailman",
+    "args": [
+      "run",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "tags": [
+      "letter-main"
+    ],
+    "save": "current"
+  },
+  {
+    "label": "Letter: Emit Assembly",
+    "command": "./mailman",
+    "args": [
+      "emit",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "tags": [
+      "letter-main"
+    ],
+    "save": "current"
+  },
+  {
+    "label": "Letter: Check Kernel file (stage 1)",
+    "command": "./mailman",
+    "args": [
+      "check",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "env": {
+      "LATTER_STAGE": "1"
+    },
+    "tags": [
+      "letter-kernel"
+    ],
+    "save": "current"
+  },
+  {
+    "label": "Letter: Emit Kernel file (stage 1)",
+    "command": "./mailman",
+    "args": [
+      "emit",
+      "$ZED_FILE"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "env": {
+      "LATTER_STAGE": "1"
+    },
+    "tags": [
+      "letter-kernel"
+    ],
+    "save": "current"
+  },
+  {
+    "label": "Letter: Test compiler",
+    "command": "make",
+    "args": [
+      "test-all"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "save": "all"
+  }
+]

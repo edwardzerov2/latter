@@ -1,0 +1,67 @@
+{
+  "Main letter": {
+    "prefix": "letter",
+    "body": ["Dear Main,", "", "    ${1:Say \"Hello, world.\"}", "", "Sincerely,", "    ${2:Developer}.", "$0"],
+    "description": "Create a complete Main letter"
+  },
+  "Kernel letter": {
+    "prefix": "kernel",
+    "body": ["Dear Kernel,", "", "    ${1:Say Native().}", "", "Sincerely,", "    ${2:Developer}.", "$0"],
+    "description": "Create a Kernel letter (Mailman stages 1–3)"
+  },
+  "Define function": {
+    "prefix": "define",
+    "body": ["Define ${1:Function}(${2:x: Int}): Int,", "    ${3:Return x.}", "End.", "$0"],
+    "description": "Define an integer-returning function"
+  },
+  "If": {
+    "prefix": "if",
+    "body": ["If ${1:condition},", "    $0", "End."],
+    "description": "Conditional block"
+  },
+  "If otherwise": {
+    "prefix": "ifelse",
+    "body": ["If ${1:condition},", "    ${2}", "Otherwise,", "    $0", "End."],
+    "description": "Conditional with Otherwise"
+  },
+  "While": {
+    "prefix": "while",
+    "body": ["While ${1:condition},", "    $0", "End."],
+    "description": "While loop"
+  },
+  "Let integer": {
+    "prefix": "let",
+    "body": ["Let ${1:name}: Int = ${2:0}.$0"],
+    "description": "Mutable integer"
+  },
+  "Keep integer": {
+    "prefix": "keep",
+    "body": ["Keep ${1:name}: Int = ${2:0}.$0"],
+    "description": "Constant integer"
+  },
+  "Int array": {
+    "prefix": "array",
+    "body": ["Let ${1:items}: Int[${2:8}].$0"],
+    "description": "Fixed-length integer array"
+  },
+  "String": {
+    "prefix": "string",
+    "body": ["Let ${1:message}: String = \"${2:Hello}\".$0"],
+    "description": "Fixed-length string"
+  },
+  "Math import": {
+    "prefix": "import",
+    "body": ["From Math, import ${1|Sqrt,Min,Max|}.$0"],
+    "description": "Import a Math function before declarations"
+  },
+  "Say": {
+    "prefix": "say",
+    "body": ["Say ${1:0}.$0"],
+    "description": "Print with newline"
+  },
+  "Ask": {
+    "prefix": "ask",
+    "body": ["Ask($0)"],
+    "description": "Read a byte, optionally with timeout in milliseconds"
+  }
+}

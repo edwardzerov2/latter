@@ -1,0 +1,13 @@
+id = "letter"
+name = "Letter"
+description = "Language support for Latter (.ltr)"
+version = "0.1.0"
+schema_version = 1
+authors = ["edwardzerov2"]
+repository = "https://github.com/edwardzerov2/letter"
+snippets = ["snippets/letter.json"]
+
+[grammars.letter]
+repository = "https://github.com/edwardzerov2/letter"
+rev = "310504f44eb8f3d18155d74c68c649b65d69f17a"
+path = "editors/zed/tree-sitter-letter"

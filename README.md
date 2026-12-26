@@ -19,6 +19,10 @@ Write your [first letter](docs/first-letter.md), consult the [grammar](docs/gram
 
 Run `./mailman run examples/bits.ltr` to extract the version and length of an IPv4 header using bit masks and shifts.
 
+## Zed editor
+
+[Install the Letter extension for Zed](https://github.com/edwardzerov2/letter/blob/main/editors/zed/README.md) for syntax highlighting, snippets and Mailman tasks.
+
 ## Latter OS
 
 The experimental operating system and its USB image tools live in [Letter OS](https://github.com/edwardzerov2/letter-os). The compiler written in Latter retains the `Dear Kernel,` target used by that project to emit Assembly; assembling and linking the kernel take place in the system repository. Here, `mailman build` and `mailman run` produce native Linux executables.
